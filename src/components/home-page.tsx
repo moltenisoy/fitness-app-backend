@@ -265,10 +265,10 @@ export function HomePage() {
               </h1>
             </div>
 
-            <div className="grid lg:grid-cols-[320px_1fr] gap-8">
-              <aside className="lg:sticky lg:top-24 h-fit">
+            <div className="space-y-8">
+              <div className="w-full">
                 <SearchFilters filters={filters} onFiltersChange={setFilters} />
-              </aside>
+              </div>
 
               <main>
                 <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
