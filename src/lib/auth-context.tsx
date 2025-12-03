@@ -1,13 +1,15 @@
 import { createContext, useContext, useEffect, ReactNode } from 'react'
 import { useKV } from '@github/spark/hooks'
+import { apiService } from './api-service'
 import type { User } from './types'
 
 interface AuthContextType {
   currentUser: User | null
-  login: (email: string, password: string) => Promise<boolean>
-  register: (email: string, password: string, name: string, role: User['role']) => Promise<boolean>
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
+  register: (email: string, password: string, name: string, role: User['role']) => Promise<{ success: boolean; error?: string }>
   logout: () => void
   updateUser: (updates: Partial<User>) => void
+  authToken: string | null
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -15,11 +17,22 @@ const AuthContext = createContext<AuthContextType | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useKV<User[]>('users', [])
   const [currentUserId, setCurrentUserId] = useKV<string | null>('currentUserId', null)
+  const [authToken, setAuthToken] = useKV<string | null>('authToken', null)
   const [visitorId, setVisitorId] = useKV<string>('visitorId', '')
   const [stats, setStats] = useKV<{ totalVisitors: number; onlineUsers: string[] }>('visitorStats', {
     totalVisitors: 0,
     onlineUsers: []
   })
+
+  useEffect(() => {
+    if (authToken) {
+      const verification = apiService.verifyToken(authToken)
+      if (!verification.valid) {
+        setCurrentUserId(null)
+        setAuthToken(null)
+      }
+    }
+  }, [authToken, setCurrentUserId, setAuthToken])
 
   useEffect(() => {
     if (!visitorId) {
@@ -59,36 +72,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const currentUser = (users || []).find(u => u.id === currentUserId) || null
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    const user = (users || []).find(u => u.email === email && u.password === password)
-    if (user) {
-      setCurrentUserId(user.id)
-      return true
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    const result = await apiService.authenticate(email, password, users || [])
+    
+    if (result.success && result.data) {
+      setCurrentUserId(result.data.user.id)
+      setAuthToken(result.data.token)
+      return { success: true }
     }
-    return false
+    
+    return { success: false, error: result.error }
   }
 
-  const register = async (email: string, password: string, name: string, role: User['role']): Promise<boolean> => {
-    if ((users || []).some(u => u.email === email)) {
-      return false
+  const register = async (email: string, password: string, name: string, role: User['role']): Promise<{ success: boolean; error?: string }> => {
+    const result = await apiService.registerUser(email, password, name, role, users || [])
+    
+    if (result.success && result.data) {
+      setUsers(current => [...(current || []), result.data!.user])
+      setCurrentUserId(result.data.user.id)
+      setAuthToken(result.data.token)
+      return { success: true }
     }
-
-    const newUser: User = {
-      id: `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      email,
-      password,
-      name,
-      role,
-      createdAt: Date.now()
-    }
-
-    setUsers(current => [...(current || []), newUser])
-    setCurrentUserId(newUser.id)
-    return true
+    
+    return { success: false, error: result.error }
   }
 
   const logout = () => {
     setCurrentUserId(null)
+    setAuthToken(null)
   }
 
   const updateUser = (updates: Partial<User>) => {
@@ -99,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ currentUser, login, register, logout, updateUser, authToken: authToken || null }}>
       {children}
     </AuthContext.Provider>
   )

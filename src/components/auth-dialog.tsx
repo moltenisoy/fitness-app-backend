@@ -35,15 +35,15 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
     }
 
     setIsLoading(true)
-    const success = await login(loginData.email, loginData.password)
+    const result = await login(loginData.email, loginData.password)
     setIsLoading(false)
 
-    if (success) {
+    if (result.success) {
       toast.success('¡Bienvenido de vuelta!')
       onOpenChange(false)
       setLoginData({ email: '', password: '' })
     } else {
-      toast.error('Credenciales incorrectas')
+      toast.error(result.error || 'Credenciales incorrectas')
     }
   }
 
@@ -65,10 +65,10 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
     }
 
     setIsLoading(true)
-    const success = await register(registerData.email, registerData.password, registerData.name, registerData.role)
+    const result = await register(registerData.email, registerData.password, registerData.name, registerData.role)
     setIsLoading(false)
 
-    if (success) {
+    if (result.success) {
       toast.success('¡Cuenta creada exitosamente!')
       onOpenChange(false)
       setRegisterData({
@@ -79,7 +79,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
         role: 'user'
       })
     } else {
-      toast.error('Este email ya está registrado')
+      toast.error(result.error || 'Error al crear la cuenta')
     }
   }
 

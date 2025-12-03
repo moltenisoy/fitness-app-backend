@@ -1,6 +1,6 @@
 # Planning Guide
 
-A comprehensive fitness directory platform connecting users with trainers and gyms in Argentina, featuring user authentication, profile management, reviews, and real-time engagement tracking.
+A comprehensive fitness directory platform connecting users with trainers and gyms in Argentina, featuring JWT-like authentication, complete API service layer, profile management, reviews with moderation, real-time engagement tracking, and content articles.
 
 **Experience Qualities**: 
 1. **Professional** - Clean, trustworthy interface that inspires confidence in fitness professionals and facilities
@@ -8,60 +8,79 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 3. **Engaging** - Interactive features like real-time stats and reviews that keep users coming back
 
 **Complexity Level**: Complex Application (advanced functionality, accounts)
-  - Multi-role authentication system, comprehensive CRUD operations, advanced search/filtering, real-time features, and content management require sophisticated state management and user flows.
+  - Multi-role authentication system with JWT-like tokens, comprehensive CRUD operations with validation, advanced search/filtering, real-time features, rate limiting, content moderation, and content management require sophisticated state management and user flows.
 
 ## Essential Features
 
+### JWT-like Authentication System
+- **Functionality**: Secure authentication with token-based sessions, automatic token expiration (7 days), and token verification
+- **Purpose**: Provide secure, stateless authentication that protects user data and sessions
+- **Trigger**: Login/Register in auth dialog
+- **Progression**: Enter credentials → API validates → Generate JWT-like token → Store token → Verify on each request → Auto-logout on expiration
+- **Success criteria**: Tokens generated correctly, sessions persist across refreshes, tokens expire after 7 days, invalid tokens rejected
+
+### API Service Layer with Rate Limiting
+- **Functionality**: Complete backend simulation with rate limiting (100 req/min), input validation, error handling, and response formatting
+- **Purpose**: Protect against abuse, ensure data integrity, provide consistent API responses
+- **Trigger**: Any CRUD operation or data request
+- **Progression**: Request received → Check rate limit → Validate input → Process request → Return structured response
+- **Success criteria**: Rate limits enforced, malformed requests rejected, consistent error messages, successful operations confirmed
+
 ### User Authentication & Roles
-- **Functionality**: Three-tier user system (Guest, User, Trainer/Gym)
-- **Purpose**: Control access levels and enable role-specific features
+- **Functionality**: Five-tier user system (Guest, User, Trainer, Gym, Admin) with role-based permissions
+- **Purpose**: Control access levels and enable role-specific features with proper authorization
 - **Trigger**: Login/Register buttons in header
 - **Progression**: Click auth button → Form appears → Enter credentials → Validation → Role selection (new users) → Dashboard access
-- **Success criteria**: Users can register, login, and access role-appropriate features; sessions persist across refreshes
+- **Success criteria**: Users can register, login, and access role-appropriate features; sessions persist; unauthorized actions blocked
 
-### Trainer/Gym Profile Management
-- **Functionality**: Complete CRUD operations for professional profiles with bio, services, pricing, location
-- **Purpose**: Allow fitness professionals to showcase their offerings and attract clients
+### Trainer/Gym Profile Management with Validation
+- **Functionality**: Complete CRUD operations for professional profiles with server-side validation (bio, services, pricing, location, contact info)
+- **Purpose**: Allow fitness professionals to showcase their offerings with data integrity guarantees
 - **Trigger**: "Create Profile" button (trainers/gyms) or "Edit Profile" (existing profiles)
-- **Progression**: Dashboard → Manage Profile → Fill/edit form fields → Upload info → Save → Profile appears in directory
-- **Success criteria**: Trainers can create, view, edit, delete profiles; data persists and displays correctly in search results
+- **Progression**: Dashboard → Manage Profile → Fill/edit form fields → API validates → Save → Profile appears in directory
+- **Success criteria**: Trainers can create, view, edit, delete profiles; invalid data rejected; ownership verified; data persists correctly
 
-### Review & Rating System
-- **Functionality**: Users can rate (1-5 stars) and comment on trainer/gym profiles
-- **Purpose**: Build trust through social proof and community feedback
+### Review & Rating System with Moderation
+- **Functionality**: Users can rate (1-5 stars) and comment on profiles with automatic content moderation and spam detection
+- **Purpose**: Build trust through social proof while preventing abuse and inappropriate content
 - **Trigger**: "Leave Review" button on profile pages (logged-in users only)
-- **Progression**: View profile → Click review button → Rate stars → Write comment → Submit → Appears on profile (with moderation flag)
-- **Success criteria**: Reviews save to profiles, display with user attribution, calculate average ratings
+- **Progression**: View profile → Click review button → Rate stars → Write comment → Content check → Submit → Moderation flag if needed → Appears on profile
+- **Success criteria**: Reviews save to profiles, inappropriate content flagged, users limited to one review per profile, spam prevented, average ratings calculated
 
-### Advanced Search & Filtering
-- **Functionality**: Multi-parameter search with filters (location, price range, rating, service type) and sorting
-- **Purpose**: Help users quickly find fitness professionals matching their needs
+### Advanced Search & Filtering with Sorting
+- **Functionality**: Multi-parameter search with filters (location, price range, rating, service type) and sorting (name, date, rating)
+- **Purpose**: Help users quickly find fitness professionals matching their exact needs
 - **Trigger**: Search bar input or filter selection
-- **Progression**: Enter search terms/select filters → Results update in real-time → Click result → View detailed profile
-- **Success criteria**: Search returns accurate results; filters combine logically; sorting works correctly
+- **Progression**: Enter search terms/select filters → API processes query → Results sorted → Display updates → Click result → View detailed profile
+- **Success criteria**: Search returns accurate results; filters combine logically; sorting works correctly; performance optimized
 
 ### Real-time Activity Tracking
-- **Functionality**: Display online user count and total visitor statistics
+- **Functionality**: Display online user count and total visitor statistics with session tracking
 - **Purpose**: Create sense of active community and platform credibility
 - **Trigger**: Automatic on app load and user activity
 - **Progression**: User visits app → Count increments → Display updates → User leaves → Count decrements
 - **Success criteria**: Counts update accurately; persist across sessions; display prominently
 
-### Content Articles (Admin)
-- **Functionality**: Admin-created fitness articles/tips for user engagement
-- **Purpose**: Provide value beyond directory, increase return visits
+### Content Articles System (Admin-only)
+- **Functionality**: Admin-created fitness articles/tips with rich content for user engagement
+- **Purpose**: Provide value beyond directory, increase return visits, establish authority
 - **Trigger**: "Articles" navigation link
 - **Progression**: Click Articles → Browse list → Select article → Read full content → Return to directory
-- **Success criteria**: Articles display properly, are admin-manageable, and persist
+- **Success criteria**: Articles display properly, admin-only creation enforced, published/draft states managed
 
 ## Edge Case Handling
 
-- **Duplicate Profiles**: Prevent trainers from creating multiple profiles with unique identifier validation
-- **Invalid Reviews**: Block empty or spam reviews; allow edit/delete of own reviews only
+- **Duplicate Profiles**: API prevents trainers from creating multiple profiles with unique user ID validation
+- **Invalid Reviews**: API blocks empty, too short, or spam reviews; users limited to one review per profile; own reviews editable/deletable only
 - **Search No Results**: Display helpful message with suggestions to broaden filters
 - **Offline State**: Show cached data with indicator that real-time features unavailable
-- **Permission Errors**: Clear messaging when guests try accessing user-only features
+- **Permission Errors**: API returns clear error messages when unauthorized actions attempted (403 Forbidden)
 - **Long Content**: Truncate bios/reviews with "read more" expansion for clean layouts
+- **Rate Limiting**: API blocks excessive requests (100/min) with clear error message to prevent abuse
+- **Content Moderation**: Automatic flagging of inappropriate language triggers moderation review before publishing
+- **Token Expiration**: JWT-like tokens expire after 7 days, triggering auto-logout with notification
+- **Invalid Data**: API validates all inputs (email format, password length, required fields) before processing
+- **Malicious Content**: XSS protection through content sanitization removes HTML/script tags from user input
 
 ## Design Direction
 

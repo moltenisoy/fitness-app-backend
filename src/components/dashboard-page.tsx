@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { useKV } from '@github/spark/hooks'
 import { useAuth } from '@/lib/auth-context'
+import { useAPI } from '@/hooks/use-api'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,17 +9,16 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Plus, Trash, PencilSimple, Star } from '@phosphor-icons/react'
-import type { Profile, Review } from '@/lib/types'
 import { toast } from 'sonner'
 
 export function DashboardPage() {
   const { currentUser } = useAuth()
-  const [profiles, setProfiles] = useKV<Profile[]>('profiles', [])
-  const [reviews] = useKV<Review[]>('reviews', [])
+  const { profiles, reviews, createProfile, updateProfile, deleteProfile } = useAPI()
   const [isEditing, setIsEditing] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
-  const userProfile = (profiles || []).find(p => p.userId === currentUser?.id)
-  const profileReviews = (reviews || []).filter(r => r.profileId === userProfile?.id)
+  const userProfile = profiles.find(p => p.userId === currentUser?.id)
+  const profileReviews = reviews.filter(r => r.profileId === userProfile?.id && r.moderated && !r.flagged)
 
   const [formData, setFormData] = useState({
     name: '',
@@ -51,7 +50,7 @@ export function DashboardPage() {
     }
   }, [userProfile])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!currentUser || (currentUser.role !== 'trainer' && currentUser.role !== 'gym')) {
@@ -66,38 +65,34 @@ export function DashboardPage() {
 
     const servicesArray = formData.services.split(',').map(s => s.trim()).filter(s => s)
 
+    setIsLoading(true)
+
     if (userProfile) {
-      setProfiles(current =>
-        (current || []).map(p =>
-          p.id === userProfile.id
-            ? {
-                ...p,
-                name: formData.name,
-                bio: formData.bio,
-                services: servicesArray,
-                priceRange: {
-                  min: formData.minPrice,
-                  max: formData.maxPrice
-                },
-                location: {
-                  city: formData.city,
-                  province: formData.province,
-                  address: formData.address
-                },
-                contactEmail: formData.contactEmail,
-                contactPhone: formData.contactPhone,
-                updatedAt: Date.now()
-              }
-            : p
-        )
-      )
-      toast.success('Perfil actualizado exitosamente')
-      setIsEditing(false)
+      const result = await updateProfile(userProfile.id, {
+        name: formData.name,
+        bio: formData.bio,
+        services: servicesArray,
+        priceRange: {
+          min: formData.minPrice,
+          max: formData.maxPrice
+        },
+        location: {
+          city: formData.city,
+          province: formData.province,
+          address: formData.address
+        },
+        contactEmail: formData.contactEmail,
+        contactPhone: formData.contactPhone
+      })
+
+      if (result.success) {
+        toast.success(result.message || 'Perfil actualizado exitosamente')
+        setIsEditing(false)
+      } else {
+        toast.error(result.error || 'Error al actualizar perfil')
+      }
     } else {
-      const newProfile: Profile = {
-        id: `profile_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        userId: currentUser.id,
-        userName: currentUser.name,
+      const result = await createProfile({
         type: currentUser.role as 'trainer' | 'gym',
         name: formData.name,
         bio: formData.bio,
@@ -114,23 +109,33 @@ export function DashboardPage() {
         contactEmail: formData.contactEmail,
         contactPhone: formData.contactPhone,
         images: [],
-        verified: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      }
+        verified: false
+      })
 
-      setProfiles(current => [...(current || []), newProfile])
-      toast.success('Perfil creado exitosamente')
-      setIsEditing(false)
+      if (result.success) {
+        toast.success(result.message || 'Perfil creado exitosamente')
+        setIsEditing(false)
+      } else {
+        toast.error(result.error || 'Error al crear perfil')
+      }
     }
+
+    setIsLoading(false)
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!userProfile) return
 
     if (window.confirm('¿Estás seguro de que deseas eliminar tu perfil? Esta acción no se puede deshacer.')) {
-      setProfiles(current => (current || []).filter(p => p.id !== userProfile.id))
-      toast.success('Perfil eliminado')
+      setIsLoading(true)
+      const result = await deleteProfile(userProfile.id)
+      setIsLoading(false)
+
+      if (result.success) {
+        toast.success(result.message || 'Perfil eliminado')
+      } else {
+        toast.error(result.error || 'Error al eliminar perfil')
+      }
     }
   }
 
@@ -235,7 +240,7 @@ export function DashboardPage() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="city">Ciudad</Label>
+                  <Label htmlFor="city">Ciudad *</Label>
                   <Input
                     id="city"
                     value={formData.city}
@@ -244,7 +249,7 @@ export function DashboardPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="province">Provincia</Label>
+                  <Label htmlFor="province">Provincia *</Label>
                   <Input
                     id="province"
                     value={formData.province}
@@ -268,7 +273,7 @@ export function DashboardPage() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email de Contacto</Label>
+                  <Label htmlFor="email">Email de Contacto *</Label>
                   <Input
                     id="email"
                     type="email"
@@ -289,10 +294,10 @@ export function DashboardPage() {
               </div>
 
               <div className="flex gap-2">
-                <Button type="submit">
-                  {userProfile ? 'Guardar Cambios' : 'Crear Perfil'}
+                <Button type="submit" disabled={isLoading}>
+                  {isLoading ? 'Guardando...' : userProfile ? 'Guardar Cambios' : 'Crear Perfil'}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => setIsEditing(false)}>
+                <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={isLoading}>
                   Cancelar
                 </Button>
               </div>
@@ -308,14 +313,17 @@ export function DashboardPage() {
                   <CardTitle className="text-2xl">{userProfile.name}</CardTitle>
                   <CardDescription className="mt-1">
                     {userProfile.type === 'trainer' ? 'Entrenador Personal' : 'Gimnasio'}
+                    {userProfile.verified && (
+                      <Badge variant="secondary" className="ml-2">Verificado</Badge>
+                    )}
                   </CardDescription>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                  <Button variant="outline" size="sm" onClick={() => setIsEditing(true)} disabled={isLoading}>
                     <PencilSimple className="mr-2" />
                     Editar
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={handleDelete}>
+                  <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isLoading}>
                     <Trash className="mr-2" />
                     Eliminar
                   </Button>
@@ -343,8 +351,8 @@ export function DashboardPage() {
                 <div>
                   <h3 className="font-semibold mb-1">Ubicación</h3>
                   <p className="text-sm text-muted-foreground">
-                    {userProfile.location.address}
-                    <br />
+                    {userProfile.location.address && `${userProfile.location.address}`}
+                    {userProfile.location.address && <br />}
                     {userProfile.location.city}, {userProfile.location.province}
                   </p>
                 </div>
@@ -355,17 +363,35 @@ export function DashboardPage() {
                   </p>
                 </div>
               </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <h3 className="font-semibold mb-1">Contacto</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {userProfile.contactEmail}
+                    {userProfile.contactPhone && (
+                      <>
+                        <br />
+                        {userProfile.contactPhone}
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
               <CardTitle>Reseñas ({profileReviews.length})</CardTitle>
+              <CardDescription>
+                Solo se muestran reseñas moderadas y aprobadas
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {profileReviews.length === 0 ? (
                 <p className="text-muted-foreground text-center py-4">
-                  Aún no tienes reseñas
+                  Aún no tienes reseñas aprobadas
                 </p>
               ) : (
                 <div className="space-y-4">
