@@ -59,14 +59,14 @@ export function SearchFiltersComponent({ filters, onFiltersChange }: SearchFilte
         <div className="space-y-2">
           <Label htmlFor="filter-city">Ciudad</Label>
           <Select
-            value={filters.city}
-            onValueChange={(value) => onFiltersChange({ ...filters, city: value })}
+            value={filters.city || 'all'}
+            onValueChange={(value) => onFiltersChange({ ...filters, city: value === 'all' ? '' : value })}
           >
             <SelectTrigger id="filter-city">
               <SelectValue placeholder="Todas las ciudades" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Todas las ciudades</SelectItem>
+              <SelectItem value="all">Todas las ciudades</SelectItem>
               {argentineCities.map((city) => (
                 <SelectItem key={city} value={city}>
                   {city}
