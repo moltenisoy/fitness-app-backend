@@ -16,7 +16,7 @@ const argentineCities = [
   'San Miguel de Tucumán', 'Mar del Plata', 'Salta', 'Santa Fe', 'San Juan'
 ]
 
-export function SearchFiltersComponent({ filters, onFiltersChange }: SearchFiltersProps) {
+export function SearchFilters({ filters, onFiltersChange }: SearchFiltersProps) {
   return (
     <Card>
       <CardHeader>

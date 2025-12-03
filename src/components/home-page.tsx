@@ -1,15 +1,15 @@
 import { useState, useMemo } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { SearchFiltersComponent } from './search-filters'
+import { SearchFilters } from './search-filters'
 import { ProfileCard } from './profile-card'
 import { ProfileDetailDialog } from './profile-detail-dialog'
-import type { Profile, Review, SearchFilters } from '@/lib/types'
+import type { Profile, Review, SearchFilters as SearchFiltersType } from '@/lib/types'
 
 export function HomePage() {
   const [profiles] = useKV<Profile[]>('profiles', [])
   const [reviews] = useKV<Review[]>('reviews', [])
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
-  const [filters, setFilters] = useState<SearchFilters>({
+  const [filters, setFilters] = useState<SearchFiltersType>({
     query: '',
     type: 'all',
     city: '',
@@ -86,7 +86,7 @@ export function HomePage() {
 
       <div className="grid lg:grid-cols-[300px_1fr] gap-6">
         <aside className="lg:sticky lg:top-24 h-fit">
-          <SearchFiltersComponent filters={filters} onFiltersChange={setFilters} />
+          <SearchFilters filters={filters} onFiltersChange={setFilters} />
         </aside>
 
         <main>

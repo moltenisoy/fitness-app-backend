@@ -8,7 +8,7 @@ export function useSeedData() {
   const [seeded, setSeeded] = useKV<boolean>('dataSeed', false)
 
   useEffect(() => {
-    if (seeded) return
+    if (seeded || (profiles && profiles.length > 0) || (articles && articles.length > 0)) return
 
     const sampleProfiles: Profile[] = [
       {
@@ -172,14 +172,8 @@ Recuerda que puedes cambiar de entrenador si no estás satisfecho. Tu progreso y
       }
     ]
 
-    if ((profiles || []).length === 0) {
-      setProfiles(sampleProfiles)
-    }
-
-    if ((articles || []).length === 0) {
-      setArticles(sampleArticles)
-    }
-
+    setProfiles(sampleProfiles)
+    setArticles(sampleArticles)
     setSeeded(true)
-  }, [seeded])
+  }, [seeded, profiles, articles, setProfiles, setArticles, setSeeded])
 }

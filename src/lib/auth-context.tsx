@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
       }
     }
-  }, [visitorId])
+  }, [visitorId, setVisitorId, setStats])
 
   const currentUser = (users || []).find(u => u.id === currentUserId) || null
 
