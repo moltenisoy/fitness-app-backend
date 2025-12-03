@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { AuthDialog } from './auth-dialog'
+import { VisitorCounter } from './visitor-counter'
 import { useAuth } from '@/lib/auth-context'
-import { useKV } from '@github/spark/hooks'
-import { SignIn, SignOut, Users, Eye } from '@phosphor-icons/react'
+import { SignIn, SignOut } from '@phosphor-icons/react'
 
 interface HeaderProps {
   onNavigate: (page: string) => void
@@ -14,10 +14,6 @@ interface HeaderProps {
 export function Header({ onNavigate, currentPage }: HeaderProps) {
   const { currentUser, logout } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
-  const [stats] = useKV<{ totalVisitors: number; onlineUsers: string[] }>('visitorStats', {
-    totalVisitors: 0,
-    onlineUsers: []
-  })
 
   return (
     <>
@@ -54,21 +50,21 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                   Mi Perfil
                 </Button>
               )}
+              {currentUser && currentUser.role === 'admin' && (
+                <Button
+                  variant={currentPage === 'admin' ? 'default' : 'ghost'}
+                  onClick={() => onNavigate('admin')}
+                  size="sm"
+                >
+                  Admin
+                </Button>
+              )}
             </nav>
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-3">
-              <div className="flex items-center gap-1.5 text-sm">
-                <Users weight="fill" className="text-accent" />
-                <span className="font-medium">{(stats?.onlineUsers || []).length}</span>
-                <span className="text-muted-foreground">en línea</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-sm">
-                <Eye weight="fill" className="text-muted-foreground" />
-                <span className="font-medium">{stats?.totalVisitors || 0}</span>
-                <span className="text-muted-foreground">visitantes</span>
-              </div>
+            <div className="hidden sm:block">
+              <VisitorCounter />
             </div>
 
             {currentUser ? (
@@ -77,7 +73,8 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                   <span className="text-sm font-medium">{currentUser.name}</span>
                   <Badge variant="secondary" className="text-xs">
                     {currentUser.role === 'trainer' ? 'Entrenador' : 
-                     currentUser.role === 'gym' ? 'Gimnasio' : 'Usuario'}
+                     currentUser.role === 'gym' ? 'Gimnasio' : 
+                     currentUser.role === 'admin' ? 'Admin' : 'Usuario'}
                   </Badge>
                 </div>
                 <Button variant="outline" size="sm" onClick={logout}>
@@ -95,12 +92,12 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
         </div>
 
         <div className="md:hidden border-t">
-          <nav className="container flex items-center gap-2 px-4 py-2">
+          <nav className="container flex items-center gap-2 px-4 py-2 overflow-x-auto">
             <Button
               variant={currentPage === 'home' ? 'default' : 'ghost'}
               onClick={() => onNavigate('home')}
               size="sm"
-              className="flex-1"
+              className="flex-shrink-0"
             >
               Inicio
             </Button>
@@ -108,7 +105,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
               variant={currentPage === 'articles' ? 'default' : 'ghost'}
               onClick={() => onNavigate('articles')}
               size="sm"
-              className="flex-1"
+              className="flex-shrink-0"
             >
               Artículos
             </Button>
@@ -117,9 +114,19 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                 variant={currentPage === 'dashboard' ? 'default' : 'ghost'}
                 onClick={() => onNavigate('dashboard')}
                 size="sm"
-                className="flex-1"
+                className="flex-shrink-0"
               >
                 Mi Perfil
+              </Button>
+            )}
+            {currentUser && currentUser.role === 'admin' && (
+              <Button
+                variant={currentPage === 'admin' ? 'default' : 'ghost'}
+                onClick={() => onNavigate('admin')}
+                size="sm"
+                className="flex-shrink-0"
+              >
+                Admin
               </Button>
             )}
           </nav>

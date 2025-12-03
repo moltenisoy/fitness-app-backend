@@ -4,15 +4,18 @@ import { Header } from '@/components/header'
 import { HomePage } from '@/components/home-page'
 import { DashboardPage } from '@/components/dashboard-page'
 import { ArticlesPage } from '@/components/articles-page'
+import { AdminDashboard } from '@/components/admin-dashboard'
 import { Toaster } from '@/components/ui/sonner'
 import { useSeedData } from '@/hooks/use-seed-data'
+import { useAuth } from '@/lib/auth-context'
 
 function AppContent() {
   useSeedData()
-  const [currentPage, setCurrentPage] = useState<'home' | 'dashboard' | 'articles'>('home')
+  const { currentUser } = useAuth()
+  const [currentPage, setCurrentPage] = useState<'home' | 'dashboard' | 'articles' | 'admin'>('home')
 
   const handleNavigate = (page: string) => {
-    if (page === 'home' || page === 'dashboard' || page === 'articles') {
+    if (page === 'home' || page === 'dashboard' || page === 'articles' || page === 'admin') {
       setCurrentPage(page)
     }
   }
@@ -25,6 +28,7 @@ function AppContent() {
         {currentPage === 'home' && <HomePage />}
         {currentPage === 'dashboard' && <DashboardPage />}
         {currentPage === 'articles' && <ArticlesPage />}
+        {currentPage === 'admin' && <AdminDashboard />}
       </main>
       
       <footer className="border-t mt-16">

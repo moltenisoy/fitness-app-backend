@@ -1,4 +1,5 @@
 import type { User, Profile, Review, Article, SearchFilters } from './types'
+import { validation } from './validation'
 
 interface APIResponse<T> {
   success: boolean
@@ -67,12 +68,19 @@ class APIService {
       return { success: false, error: 'Demasiados intentos. Intenta de nuevo más tarde.' }
     }
 
-    if (!this.validateEmail(email)) {
-      return { success: false, error: 'Email inválido' }
+    const emailValidation = validation.email(email)
+    if (!emailValidation.valid) {
+      return { success: false, error: emailValidation.error }
     }
 
-    if (password.length < 6) {
-      return { success: false, error: 'La contraseña debe tener al menos 6 caracteres' }
+    const passwordValidation = validation.password(password)
+    if (!passwordValidation.valid) {
+      return { success: false, error: passwordValidation.error }
+    }
+
+    const nameValidation = validation.name(name)
+    if (!nameValidation.valid) {
+      return { success: false, error: nameValidation.error }
     }
 
     if (users.some(u => u.email === email)) {
@@ -267,19 +275,21 @@ class APIService {
       return { success: false, error: 'Demasiadas reseñas. Intenta de nuevo más tarde.' }
     }
 
-    if (rating < 1 || rating > 5) {
-      return { success: false, error: 'La calificación debe estar entre 1 y 5' }
+    const ratingValidation = validation.rating(rating)
+    if (!ratingValidation.valid) {
+      return { success: false, error: ratingValidation.error }
     }
 
-    if (comment.trim().length < 10) {
-      return { success: false, error: 'El comentario debe tener al menos 10 caracteres' }
+    const commentValidation = validation.comment(comment)
+    if (!commentValidation.valid) {
+      return { success: false, error: commentValidation.error }
     }
 
     if (reviews.some(r => r.profileId === profileId && r.userId === userId)) {
       return { success: false, error: 'Ya has dejado una reseña en este perfil' }
     }
 
-    const needsModeration = this.checkContentModeration(comment)
+    const moderationCheck = validation.contentModeration(comment)
 
     const newReview: Review = {
       id: `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -288,15 +298,15 @@ class APIService {
       userName,
       rating,
       comment: this.sanitizeContent(comment),
-      moderated: !needsModeration,
-      flagged: false,
+      moderated: !moderationCheck.flagged,
+      flagged: moderationCheck.flagged,
       createdAt: Date.now()
     }
 
     return {
       success: true,
       data: newReview,
-      message: needsModeration 
+      message: moderationCheck.flagged
         ? 'Reseña enviada. Será revisada antes de publicarse.' 
         : 'Reseña publicada exitosamente'
     }

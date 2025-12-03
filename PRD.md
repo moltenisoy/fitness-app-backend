@@ -1,14 +1,14 @@
 # Planning Guide
 
-A comprehensive fitness directory platform connecting users with trainers and gyms in Argentina, featuring JWT-like authentication, complete API service layer, profile management, reviews with moderation, real-time engagement tracking, and content articles.
+A comprehensive fitness directory platform connecting users with trainers and gyms in Argentina, featuring JWT-like authentication, complete API service layer, profile management, reviews with automated content moderation, real-time visitor tracking with live updates, admin dashboard for content management, enhanced validation, performance optimizations, and content articles.
 
 **Experience Qualities**: 
-1. **Professional** - Clean, trustworthy interface that inspires confidence in fitness professionals and facilities
-2. **Accessible** - Easy navigation for all user types from casual browsers to gym owners managing their presence
-3. **Engaging** - Interactive features like real-time stats and reviews that keep users coming back
+1. **Professional** - Clean, trustworthy interface that inspires confidence in fitness professionals and facilities, with polished error handling and validation feedback
+2. **Accessible** - Easy navigation for all user types from casual browsers to gym owners managing their presence, with responsive mobile design
+3. **Engaging** - Interactive features like real-time visitor stats with animated counters, reviews with instant feedback, and smooth transitions that keep users coming back
 
 **Complexity Level**: Complex Application (advanced functionality, accounts)
-  - Multi-role authentication system with JWT-like tokens, comprehensive CRUD operations with validation, advanced search/filtering, real-time features, rate limiting, content moderation, and content management require sophisticated state management and user flows.
+  - Multi-role authentication system with JWT-like tokens, comprehensive CRUD operations with enhanced validation, advanced search/filtering, real-time visitor tracking with animated counters, rate limiting, automated content moderation with profanity detection, admin dashboard for moderation, lazy loading optimizations, and comprehensive error handling require sophisticated state management and user flows.
 
 ## Essential Features
 
@@ -54,12 +54,40 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Progression**: Enter search terms/select filters → API processes query → Results sorted → Display updates → Click result → View detailed profile
 - **Success criteria**: Search returns accurate results; filters combine logically; sorting works correctly; performance optimized
 
-### Real-time Activity Tracking
-- **Functionality**: Display online user count and total visitor statistics with session tracking
-- **Purpose**: Create sense of active community and platform credibility
-- **Trigger**: Automatic on app load and user activity
-- **Progression**: User visits app → Count increments → Display updates → User leaves → Count decrements
-- **Success criteria**: Counts update accurately; persist across sessions; display prominently
+### Real-time Visitor Tracking with Animated Counters
+- **Functionality**: Display online user count and total visitor statistics with session tracking, animated number transitions, and pulsing indicators for activity
+- **Purpose**: Create sense of active community, platform credibility, and visual engagement through motion
+- **Trigger**: Automatic on app load, heartbeat updates every 30 seconds, session cleanup on page unload
+- **Progression**: User visits app → Generate unique session ID → Count increments with animation → Display updates with pulse effect → Heartbeat maintains session → User leaves → Count decrements smoothly
+- **Success criteria**: Counts update accurately with smooth animations, persist across sessions, auto-cleanup inactive sessions, display prominently in header with visual feedback
+
+### Admin Dashboard for Content Moderation
+- **Functionality**: Comprehensive admin panel for reviewing flagged content, managing articles, moderating reviews, with stats overview and batch actions
+- **Purpose**: Maintain platform quality, prevent abuse, manage content lifecycle efficiently
+- **Trigger**: Admin navigation link (visible only to admin role)
+- **Progression**: Admin logs in → Access dashboard → View stats cards → Switch tabs (reviews/articles) → Review flagged content → Approve/delete actions → Instant feedback
+- **Success criteria**: Only admins can access, flagged reviews visible with context, article publishing workflow clear, actions persist immediately, toast confirmations
+
+### Enhanced Validation System
+- **Functionality**: Comprehensive input validation for emails, passwords, names, bios, prices, phone numbers, ratings, comments with specific error messages
+- **Purpose**: Ensure data integrity, provide clear user feedback, prevent invalid submissions, improve UX
+- **Trigger**: Form submission, real-time input validation
+- **Progression**: User inputs data → Validation checks on blur/submit → Specific error messages display → User corrects → Success feedback
+- **Success criteria**: All inputs validated with contextual errors, price ranges enforced ($0-$1M), email format checked, password strength validated, phone format verified
+
+### Automated Content Moderation
+- **Functionality**: Intelligent content filtering detecting profanity, spam patterns, excessive links, suspicious text patterns, excessive caps
+- **Purpose**: Protect platform from abuse, reduce manual moderation, flag inappropriate content automatically
+- **Trigger**: Review submission, comment posting
+- **Progression**: User submits content → System scans for patterns → Flags inappropriate content → Routes to moderation queue → Admin reviews
+- **Success criteria**: Profanity detected accurately, spam patterns identified, flagged content hidden from public, false positives minimized
+
+### Performance Optimizations
+- **Functionality**: Lazy loading indicators, skeleton loaders for profiles, optimized re-renders with useMemo, debounced search inputs
+- **Purpose**: Improve perceived performance, reduce layout shift, smooth user experience
+- **Trigger**: Page load, search operations, content loading
+- **Progression**: Page loads → Skeletons display → Content streams in → Smooth transitions → No janky updates
+- **Success criteria**: Skeleton loaders match final layout, smooth transitions, no flash of unstyled content, responsive search
 
 ### Content Articles System (Admin-only)
 - **Functionality**: Admin-created fitness articles/tips with rich content for user engagement
@@ -72,15 +100,22 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 
 - **Duplicate Profiles**: API prevents trainers from creating multiple profiles with unique user ID validation
 - **Invalid Reviews**: API blocks empty, too short, or spam reviews; users limited to one review per profile; own reviews editable/deletable only
-- **Search No Results**: Display helpful message with suggestions to broaden filters
-- **Offline State**: Show cached data with indicator that real-time features unavailable
-- **Permission Errors**: API returns clear error messages when unauthorized actions attempted (403 Forbidden)
-- **Long Content**: Truncate bios/reviews with "read more" expansion for clean layouts
-- **Rate Limiting**: API blocks excessive requests (100/min) with clear error message to prevent abuse
-- **Content Moderation**: Automatic flagging of inappropriate language triggers moderation review before publishing
-- **Token Expiration**: JWT-like tokens expire after 7 days, triggering auto-logout with notification
-- **Invalid Data**: API validates all inputs (email format, password length, required fields) before processing
-- **Malicious Content**: XSS protection through content sanitization removes HTML/script tags from user input
+- **Search No Results**: Display helpful message with suggestions to broaden filters, maintain filter state
+- **Offline State**: Show cached data with indicator that real-time features unavailable, graceful degradation
+- **Permission Errors**: API returns clear error messages when unauthorized actions attempted (403 Forbidden), toast notifications
+- **Long Content**: Truncate bios/reviews with "read more" expansion for clean layouts, preserve formatting
+- **Rate Limiting**: API blocks excessive requests (100/min per user) with clear error message to prevent abuse, countdown timer
+- **Content Moderation**: Automatic flagging of inappropriate language/spam patterns triggers moderation review before publishing, clear feedback
+- **Token Expiration**: JWT-like tokens expire after 7 days, triggering auto-logout with notification and redirect to home
+- **Invalid Data**: API validates all inputs (email format, password length, required fields, price ranges) before processing with specific error messages
+- **Malicious Content**: XSS protection through content sanitization removes HTML/script tags from user input, prevents injection attacks
+- **Session Tracking**: Inactive sessions cleaned up after 30s without heartbeat, prevents zombie sessions
+- **Price Range Validation**: Enforces minimum $0, maximum $1,000,000, ensures min < max with clear error messages
+- **Empty States**: Thoughtful empty state designs for no results, no articles, no reviews with contextual suggestions
+- **Loading States**: Skeleton loaders prevent layout shift, maintain aspect ratios, smooth transitions when content arrives
+- **Network Errors**: Graceful error handling with retry options, cached data display, clear error messages
+- **Concurrent Edits**: Last write wins strategy with updated timestamps, clear feedback on save
+- **Mobile Responsiveness**: Adaptive layouts, collapsible filters, touch-friendly targets (44px minimum), horizontal scrolling for nav overflow
 
 ## Design Direction
 
