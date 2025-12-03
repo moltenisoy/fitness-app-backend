@@ -25,7 +25,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="min-h-screen bg-background">
       <Header onNavigate={handleNavigate} currentPage={currentPage} />
       
       <div className="flex">
@@ -41,7 +41,7 @@ function AppContent() {
 
       <VisitorCounter />
       
-      <footer className="border-t-2 border-primary/10 mt-20 bg-gradient-to-b from-background via-muted/20 to-sidebar/30">
+      <footer className="border-t-2 border-primary/20 mt-20 bg-card/50">
         <div className="container px-4 lg:px-6 py-16">
           <div className="grid md:grid-cols-3 gap-10 mb-12">
             <motion.div 
@@ -53,7 +53,7 @@ function AppContent() {
             >
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center shadow-lg">
-                  <Lightning size={28} weight="fill" className="text-white" />
+                  <Lightning size={28} weight="fill" className="text-primary-foreground" />
                 </div>
                 <span className="text-2xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
                   FitConnect
@@ -73,7 +73,7 @@ function AppContent() {
               transition={{ duration: 0.5, delay: 0.1 }}
             >
               <div className="flex items-center gap-3 mb-4">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-secondary/20 to-secondary/5 border border-secondary/30">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-secondary/30 to-secondary/10 border border-secondary/30">
                   <Heart size={32} weight="fill" className="text-secondary" />
                 </div>
                 <span className="text-lg font-bold text-foreground">Accesible para Todos</span>
@@ -93,7 +93,7 @@ function AppContent() {
             >
               <div className="flex items-center gap-3 mb-4">
                 <span className="text-lg font-bold text-foreground">Seguro y Confiable</span>
-                <div className="p-3 rounded-xl bg-gradient-to-br from-success/20 to-success/5 border border-success/30">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-success/30 to-success/10 border border-success/30">
                   <Shield size={32} weight="fill" className="text-success" />
                 </div>
               </div>

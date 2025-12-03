@@ -2,23 +2,26 @@ import { useState, useMemo } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { SearchFilters } from './search-filters'
 import { ProfileCardVertical } from './profile-card-vertical'
-import { ProfileCarousel } from './profile-carousel'
-import { ProfileDetailDialog } from './profile-detail-dialog'
+import { ProfileCarouselCentered } from './profile-carousel-centered'
+import { ProfileFullScreen } from './profile-full-screen'
+import { SectionPreview } from './section-preview'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
-import { SquaresFour, List, CaretCircleRight, Barbell, Buildings, TrendUp, Users, Heart, Sparkle } from '@phosphor-icons/react'
+import { SquaresFour, List, CaretCircleRight, Barbell, Buildings, TrendUp, Users, Heart, Sparkle, House } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import type { Profile, Review, SearchFilters as SearchFiltersType } from '@/lib/types'
 
-type ViewMode = 'grid' | 'list' | 'carousel'
+type ViewMode = 'grid' | 'list' | 'carousel' | 'home'
+type SectionMode = 'home' | 'trainers' | 'gyms'
 
 export function HomePage() {
   const [profiles] = useKV<Profile[]>('profiles', [])
   const [reviews] = useKV<Review[]>('reviews', [])
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [viewMode, setViewMode] = useState<ViewMode>('carousel')
+  const [sectionMode, setSectionMode] = useState<SectionMode>('home')
   const [filters, setFilters] = useState<SearchFiltersType>({
     query: '',
     type: 'all',
@@ -128,7 +131,7 @@ export function HomePage() {
         </div>
 
         {viewMode === 'carousel' ? (
-          <ProfileCarousel
+          <ProfileCarouselCentered
             profiles={profileList}
             reviews={reviews || []}
             onProfileClick={setSelectedProfile}
@@ -174,119 +177,163 @@ export function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <div className="min-h-screen">
       <div className="container px-4 py-8">
-        <motion.div 
-          className="mb-8"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-                Encuentra tu Entrenador o Gimnasio Ideal
+        {sectionMode === 'home' ? (
+          <>
+            <motion.div 
+              className="mb-12 text-center"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                Encuentra tu Camino al Fitness
               </h1>
-              <p className="text-muted-foreground text-lg">
-                Conecta con los mejores profesionales del fitness en Argentina
+              <p className="text-foreground/80 text-xl max-w-3xl mx-auto">
+                Conecta con los mejores entrenadores y gimnasios de Argentina
               </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-4 mt-6">
-            <Badge variant="outline" className="px-4 py-2 text-sm border-primary/30 bg-primary/5">
-              <Users className="mr-2" size={16} />
-              {communityStats.totalProfiles} Profesionales
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm border-secondary/30 bg-secondary/5">
-              <Heart className="mr-2" size={16} />
-              {communityStats.totalReviews} Reseñas
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm border-accent/30 bg-accent/5">
-              <Sparkle className="mr-2" size={16} />
-              Calificación {communityStats.avgRating} ★
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
-              <TrendUp className="mr-2" size={16} />
-              Acceso para Todos
-            </Badge>
-          </div>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-[320px_1fr] gap-8">
-          <aside className="lg:sticky lg:top-24 h-fit">
-            <SearchFilters filters={filters} onFiltersChange={setFilters} />
-          </aside>
-
-          <main>
-            <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
-              <div className="flex items-center gap-3">
-                <div className="text-sm font-medium bg-card px-4 py-2 rounded-lg border shadow-sm">
-                  {filteredProfiles.length} {filteredProfiles.length === 1 ? 'resultado' : 'resultados'}
-                </div>
-              </div>
               
-              <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
-                <TabsList className="bg-card">
-                  <TabsTrigger value="grid" className="gap-2">
-                    <SquaresFour size={18} weight="duotone" />
-                    <span className="hidden sm:inline">Cuadrícula</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="list" className="gap-2">
-                    <List size={18} weight="duotone" />
-                    <span className="hidden sm:inline">Lista</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="carousel" className="gap-2">
-                    <CaretCircleRight size={18} weight="duotone" />
-                    <span className="hidden sm:inline">Carrusel</span>
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <div className="flex flex-wrap justify-center gap-4 mt-8">
+                <Badge variant="outline" className="px-6 py-3 text-base border-primary/30 bg-primary/10">
+                  <Users className="mr-2" size={20} />
+                  {communityStats.totalProfiles} Profesionales
+                </Badge>
+                <Badge variant="outline" className="px-6 py-3 text-base border-secondary/30 bg-secondary/10">
+                  <Heart className="mr-2" size={20} />
+                  {communityStats.totalReviews} Reseñas
+                </Badge>
+                <Badge variant="outline" className="px-6 py-3 text-base border-accent/30 bg-accent/10">
+                  <Sparkle className="mr-2" size={20} />
+                  Calificación {communityStats.avgRating} ★
+                </Badge>
+                <Badge variant="outline" className="px-6 py-3 text-base border-success/30 bg-success/10">
+                  <TrendUp className="mr-2" size={20} />
+                  Acceso para Todos
+                </Badge>
+              </div>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 gap-8 max-w-7xl mx-auto mb-12">
+              <SectionPreview
+                title="Entrenadores"
+                description="Profesionales dedicados a tu transformación"
+                icon={<Barbell size={36} weight="duotone" className="text-white" />}
+                profiles={trainers}
+                accentColor="bg-gradient-to-br from-secondary to-secondary/80"
+                gradientFrom="from-secondary/90"
+                gradientTo="to-secondary/70"
+                onClick={() => {
+                  setSectionMode('trainers')
+                  setFilters(prev => ({ ...prev, type: 'trainer' }))
+                }}
+              />
+              
+              <SectionPreview
+                title="Gimnasios"
+                description="Instalaciones equipadas para tu éxito"
+                icon={<Buildings size={36} weight="duotone" className="text-white" />}
+                profiles={gyms}
+                accentColor="bg-gradient-to-br from-primary to-primary/80"
+                gradientFrom="from-primary/90"
+                gradientTo="to-primary/70"
+                onClick={() => {
+                  setSectionMode('gyms')
+                  setFilters(prev => ({ ...prev, type: 'gym' }))
+                }}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-4 mb-8">
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  setSectionMode('home')
+                  setFilters(prev => ({ ...prev, type: 'all' }))
+                }}
+                className="gap-2"
+              >
+                <House size={20} weight="duotone" />
+                Inicio
+              </Button>
+              <Separator orientation="vertical" className="h-8" />
+              <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                {sectionMode === 'trainers' ? 'Entrenadores Personales' : 'Gimnasios y Centros'}
+              </h1>
             </div>
 
-            {filteredProfiles.length === 0 ? (
-              <motion.div 
-                className="text-center py-20 bg-card rounded-2xl border shadow-sm"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div className="flex justify-center mb-4">
-                  <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
-                    <TrendUp size={32} className="text-muted-foreground" />
-                  </div>
-                </div>
-                <p className="text-muted-foreground text-lg mb-2 font-medium">
-                  No se encontraron resultados
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Intenta ajustar los filtros de búsqueda para encontrar más opciones
-                </p>
-              </motion.div>
-            ) : (
-              <>
-                {filters.type === 'all' ? (
-                  <>
-                    {renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={28} weight="duotone" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')}
-                    {trainers.length > 0 && gyms.length > 0 && <Separator className="my-12" />}
-                    {renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={28} weight="duotone" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')}
-                  </>
-                ) : filters.type === 'trainer' ? (
-                  renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={28} weight="duotone" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')
-                ) : (
-                  renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={28} weight="duotone" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')
-                )}
-              </>
-            )}
-          </main>
-        </div>
+            <div className="grid lg:grid-cols-[320px_1fr] gap-8">
+              <aside className="lg:sticky lg:top-24 h-fit">
+                <SearchFilters filters={filters} onFiltersChange={setFilters} />
+              </aside>
 
-        <ProfileDetailDialog
-          profile={selectedProfile}
-          open={!!selectedProfile}
-          onOpenChange={(open) => !open && setSelectedProfile(null)}
-        />
+              <main>
+                <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="text-sm font-medium bg-card px-4 py-2 rounded-lg border shadow-sm">
+                      {sectionMode === 'trainers' ? trainers.length : gyms.length} {(sectionMode === 'trainers' ? trainers.length : gyms.length) === 1 ? 'resultado' : 'resultados'}
+                    </div>
+                  </div>
+                  
+                  <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
+                    <TabsList className="bg-card">
+                      <TabsTrigger value="grid" className="gap-2">
+                        <SquaresFour size={18} weight="duotone" />
+                        <span className="hidden sm:inline">Cuadrícula</span>
+                      </TabsTrigger>
+                      <TabsTrigger value="list" className="gap-2">
+                        <List size={18} weight="duotone" />
+                        <span className="hidden sm:inline">Lista</span>
+                      </TabsTrigger>
+                      <TabsTrigger value="carousel" className="gap-2">
+                        <CaretCircleRight size={18} weight="duotone" />
+                        <span className="hidden sm:inline">Carrusel</span>
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </div>
+
+                {(sectionMode === 'trainers' ? trainers : gyms).length === 0 ? (
+                  <motion.div 
+                    className="text-center py-20 bg-card rounded-2xl border shadow-sm"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="flex justify-center mb-4">
+                      <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
+                        <TrendUp size={32} className="text-muted-foreground" />
+                      </div>
+                    </div>
+                    <p className="text-muted-foreground text-lg mb-2 font-medium">
+                      No se encontraron resultados
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Intenta ajustar los filtros de búsqueda para encontrar más opciones
+                    </p>
+                  </motion.div>
+                ) : (
+                  <>
+                    {sectionMode === 'trainers' 
+                      ? renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={28} weight="duotone" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')
+                      : renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={28} weight="duotone" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')
+                    }
+                  </>
+                )}
+              </main>
+            </div>
+          </>
+        )}
       </div>
+
+      <ProfileFullScreen
+        profile={selectedProfile}
+        open={!!selectedProfile}
+        onClose={() => setSelectedProfile(null)}
+      />
     </div>
   )
 }

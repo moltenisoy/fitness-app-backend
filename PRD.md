@@ -119,28 +119,29 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 
 ## Design Direction
 
-The design should feel vibrant, energetic, and deeply accessible—inspired by 2025 fitness trends emphasizing AI personalization, community building, and inclusive design. Drawing from Argentina's passionate sports culture and the explosive growth of HealthTech, the interface uses bold gradients, high-contrast colors, prominent interactive elements, and generous spacing to ensure usability across all demographics. The aesthetic embraces modernity with electric violets and corals while maintaining professional trust through careful hierarchy and clear visual pathways. Fixed positioning for key metrics (visitor counter) and collapsible sidebar navigation enhance desktop ergonomics, while mobile-first responsive design ensures seamless experiences across all devices.
+El diseño debe sentirse moderno, enérgico y tecnológico—inspirado en las tendencias fitness tech y gaming de 2025 con énfasis en IA, comunidad digital y experiencias inmersivas. Utilizando un esquema oscuro como base (dark mode como estándar), los colores neón vibrantes crean contraste dramático y legibilidad excepcional. La interfaz abraza gradientes audaces, sombras profundas, bordes luminosos y transiciones fluidas que evocan energía, movimiento y progreso. La separación clara entre secciones de entrenadores y gimnasios con miniaturas animadas, junto con el modo carrusel centrado de tarjeta grande, crea una experiencia de navegación cinematográfica. La vista de pantalla completa para perfiles transforma cada interacción en un momento inmersivo y memorable.
 
 ## Color Selection
 
-Vibrant triadic palette emphasizing accessibility, energy, and modern fitness trends with bold, high-contrast colors inspired by Argentina's passionate sports culture and 2025 HealthTech aesthetics.
+Esquema oscuro vibrante con colores neón y alta saturación, diseñado para máxima legibilidad y energía visual moderna, inspirado en interfaces gaming y fitness tech de 2025.
 
-- **Primary Color**: Electric Violet `oklch(0.55 0.22 265)` - Innovation, technology, modernity for AI/digital features; represents cutting-edge HealthTech
+- **Primary Color**: Neón Violeta `oklch(0.68 0.24 285)` - Tecnología, innovación, energía digital para destacar elementos principales
 - **Secondary Colors**: 
-  - Energetic Coral `oklch(0.62 0.24 15)` - Passion, energy, action for CTAs and motivational elements
-  - Vibrant Lime `oklch(0.60 0.18 155)` - Vitality, growth, wellness for health/articles
-- **Accent Color**: Warm Amber `oklch(0.68 0.20 35)` - Positivity, optimism for highlights and active states
+  - Coral Brillante `oklch(0.72 0.26 15)` - Pasión, energía, acción para entrenadores y CTAs importantes
+  - Lima Neón `oklch(0.70 0.20 155)` - Vitalidad, salud, crecimiento para estados de éxito
+- **Accent Color**: Ámbar Dorado `oklch(0.75 0.22 45)` - Optimismo, logros, destacados premium
 - **Supporting Colors**:
-  - Soft Lavender `oklch(0.96 0.005 250)` - Professional calm for backgrounds with tech feel
-  - Deep Navy `oklch(0.20 0.02 250)` - Text and serious training context
+  - Fondo Oscuro `oklch(0.12 0.03 265)` - Base profesional con tinte tecnológico
+  - Tarjetas `oklch(0.18 0.04 265)` - Elevadas del fondo para jerarquía visual
+  - Texto Claro `oklch(0.98 0.01 265)` - Máximo contraste para legibilidad perfecta
 - **Foreground/Background Pairings**: 
-  - Background (Soft Lavender `oklch(0.98 0.005 250)`): Deep Navy `oklch(0.20 0.02 250)` - Ratio 13.5:1 ✓
-  - Card (White `oklch(1 0 0)`): Deep Navy - Ratio 15.2:1 ✓
-  - Primary (Electric Violet): White text `oklch(1 0 0)` - Ratio 5.4:1 ✓
-  - Secondary Coral: White text `oklch(1 0 0)` - Ratio 4.9:1 ✓
-  - Success Lime: White text `oklch(1 0 0)` - Ratio 5.1:1 ✓
-  - Accent (Warm Amber): White text `oklch(1 0 0)` - Ratio 5.6:1 ✓
-  - Muted (Pale Gray `oklch(0.96 0.005 250)`): Medium text `oklch(0.50 0.02 250)` - Ratio 6.2:1 ✓
+  - Background Oscuro `oklch(0.12 0.03 265)`: Texto Claro `oklch(0.98 0.01 265)` - Ratio 17.8:1 ✓✓✓
+  - Card `oklch(0.18 0.04 265)`: Texto Claro - Ratio 14.2:1 ✓✓✓
+  - Primary Violeta: Background Oscuro - Ratio 6.8:1 ✓✓
+  - Secondary Coral: Background Oscuro - Ratio 7.2:1 ✓✓
+  - Success Lima: Background Oscuro - Ratio 7.5:1 ✓✓
+  - Accent Ámbar: Background Oscuro - Ratio 8.1:1 ✓✓✓
+  - Muted `oklch(0.22 0.03 265)`: Muted Text `oklch(0.65 0.02 265)` - Ratio 5.8:1 ✓✓
 
 ## Font Selection
 
@@ -186,12 +187,15 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
   - Vertical profile card (3:4 aspect ratio) with cover image/video support
   - Video autoplay on hover with play icon overlay
   - View mode switcher (Grid/List/Carousel) with Tabs component
-  - Profile carousel with navigation arrows and dot indicators
-  - Separated sections for trainers and gyms with section headers and icons
+  - **Profile carousel centered** with large featured card in center, smaller previews on sides, smooth animated transitions
+  - **Animated section previews** for trainers and gyms with thumbnail grids and hover effects
+  - **Full-screen profile view** occupying entire viewport with immersive photo galleries and reviews
+  - Separated landing sections for trainers and gyms with clickable animated previews
   - Advanced search filter panel with collapsible sections
   - Gradient headers with enhanced visual hierarchy
   - Bold CTA buttons with multiple color schemes and shadow effects
   - Interactive feature cards in sidebar highlighting 2025 trends
+  - Dark theme as default with high-contrast neon accents
 
 - **States**: 
   - Buttons: Default (vibrant gradient) → Hover (scale + shadow) → Active (pressed scale 0.95) → Loading (spinner) → Disabled (muted, no interaction)

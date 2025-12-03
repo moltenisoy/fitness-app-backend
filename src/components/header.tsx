@@ -74,7 +74,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
   return (
     <>
       <motion.header 
-        className="sticky top-0 z-50 w-full border-b-2 border-primary/10 bg-gradient-to-r from-background via-background to-primary/5 backdrop-blur-xl supports-[backdrop-filter]:bg-background/95 shadow-lg"
+        className="sticky top-0 z-50 w-full border-b-2 border-primary/30 bg-card/95 backdrop-blur-xl supports-[backdrop-filter]:bg-card/90 shadow-2xl"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.3, type: "spring" }}
@@ -92,7 +92,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                 whileHover={{ rotate: 5 }}
                 transition={{ duration: 0.2 }}
               >
-                <Lightning size={28} weight="fill" className="text-white" />
+                <Lightning size={28} weight="fill" className="text-background" />
               </motion.div>
               <div className="flex flex-col">
                 <motion.div 
@@ -101,10 +101,10 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                   FitConnect
                 </motion.div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs bg-accent/10 text-accent border-accent/30 font-semibold">
+                  <Badge variant="outline" className="text-xs bg-accent/20 text-accent border-accent/50 font-semibold">
                     Argentina
                   </Badge>
-                  <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30 font-semibold">
+                  <Badge variant="outline" className="text-xs bg-primary/20 text-primary border-primary/50 font-semibold">
                     2025
                   </Badge>
                 </div>
@@ -116,14 +116,14 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
             {currentUser ? (
               <div className="flex items-center gap-3">
                 <motion.div 
-                  className="hidden md:flex items-center gap-3 px-4 py-2 rounded-xl bg-gradient-to-r from-card to-primary/5 border-2 border-primary/20 shadow-md"
+                  className="hidden md:flex items-center gap-3 px-4 py-2 rounded-xl bg-gradient-to-r from-primary/10 to-secondary/10 border-2 border-primary/30 shadow-lg"
                   whileHover={{ scale: 1.02 }}
                 >
-                  <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-primary/30 to-accent/30">
                     <UserCircle size={24} className="text-primary" weight="duotone" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold leading-tight">{currentUser.name}</span>
+                    <span className="text-sm font-bold leading-tight text-foreground">{currentUser.name}</span>
                     <Badge variant="outline" className={`text-xs mt-1 ${getRoleBadgeStyle(currentUser.role)}`}>
                       {getRoleLabel(currentUser.role)}
                     </Badge>
@@ -134,7 +134,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                     variant="outline" 
                     size="default"
                     onClick={logout}
-                    className="shadow-md hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 border-2 font-semibold"
+                    className="shadow-lg hover:bg-destructive/20 hover:text-destructive hover:border-destructive/50 border-2 border-border font-semibold"
                   >
                     <SignOut className="mr-2" size={18} weight="bold" />
                     <span className="hidden sm:inline">Salir</span>
@@ -149,7 +149,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                 <Button 
                   onClick={() => setAuthOpen(true)} 
                   size="default"
-                  className="shadow-lg bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-base border-2 border-primary/20"
+                  className="shadow-xl bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-base border-2 border-primary/30 text-background"
                 >
                   <SignIn className="mr-2" size={20} weight="bold" />
                   Ingresar
@@ -160,11 +160,11 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
 
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="lg:hidden border-2 shadow-md">
+                <Button variant="outline" size="icon" className="lg:hidden border-2 border-border shadow-lg">
                   <List size={24} weight="bold" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80">
+              <SheetContent side="right" className="w-80 bg-card">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2">
                     <Lightning size={24} weight="fill" className="text-primary" />
@@ -182,7 +182,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                         key={item.id}
                         variant={isActive ? 'default' : 'ghost'}
                         className={`w-full justify-start gap-3 h-12 ${
-                          isActive ? 'bg-gradient-to-r from-primary/20 to-primary/5 border border-primary/30' : ''
+                          isActive ? 'bg-gradient-to-r from-primary/30 to-primary/10 border border-primary/50' : ''
                         }`}
                         onClick={() => handleNavigateAndClose(item.id)}
                       >
