@@ -123,22 +123,27 @@ Animations should feel responsive and purposeful—confirming actions without sl
 ## Component Selection
 
 - **Components**: 
-  - `Card` - Profile listings and article previews with hover states
+  - `Card` - Vertical profile cards (3:4 aspect ratio) with cover image/video, article previews with hover states
   - `Button` - Primary (solid primary), Secondary (outline), Destructive (delete actions) with proper loading states
   - `Input`, `Textarea`, `Label` - Form fields for profiles and reviews with proper validation states
   - `Select`, `Slider` - Filter controls for search (location dropdown, price range slider)
   - `Dialog` - Auth modals, confirmation dialogs (delete profile)
-  - `Tabs` - Switch between user dashboard views (My Profile, My Reviews)
-  - `Avatar` - User profile images with fallback initials
+  - `Tabs` - Switch between view modes (Grid/List/Carousel) and user dashboard views
+  - `Avatar` - User profile images with fallback initials, overlaid on cover media
   - `Badge` - Role indicators (Trainer/Gym), status tags (Verified)
-  - `Separator` - Visually divide sections without heavy lines
+  - `Separator` - Visually divide trainer and gym sections
   - `ScrollArea` - Review lists, article content
   - `Skeleton` - Loading states for profiles and search results
+  - `Carousel` - Custom carousel implementation with navigation controls and indicators
 
 - **Customizations**: 
   - Star rating component using Phosphor star icons with filled/empty states
   - Real-time counter display with animated number increments
-  - Profile card component combining Card, Avatar, Badge with custom layout
+  - Vertical profile card (3:4 aspect ratio) with cover image/video support
+  - Video autoplay on hover with play icon overlay
+  - View mode switcher (Grid/List/Carousel) with Tabs component
+  - Profile carousel with navigation arrows and dot indicators
+  - Separated sections for trainers and gyms with section headers and icons
   - Advanced search filter panel with collapsible sections
 
 - **States**: 
@@ -149,8 +154,8 @@ Animations should feel responsive and purposeful—confirming actions without sl
 - **Icon Selection**: 
   - `MagnifyingGlass` - Search functionality
   - `User`, `UserCircle` - User profiles and accounts
-  - `Barbell` - Trainer profiles
-  - `Buildings` - Gym facilities
+  - `Barbell` - Trainer profiles and section headers
+  - `Buildings` - Gym facilities and section headers
   - `Star` - Ratings (filled and empty states)
   - `ChatCircle` - Reviews and comments
   - `MapPin` - Location information
@@ -159,6 +164,11 @@ Animations should feel responsive and purposeful—confirming actions without sl
   - `SignIn`, `SignOut` - Authentication
   - `Article` - Content/articles section
   - `Users` - Online/visitor count display
+  - `SquaresFour` - Grid view mode
+  - `List` - List view mode
+  - `CaretCircleRight` - Carousel view mode
+  - `CaretLeft`, `CaretRight` - Carousel navigation
+  - `Play` - Video indicator on hover
 
 - **Spacing**: 
   - Section padding: `p-8` (desktop), `p-4` (mobile)
@@ -170,7 +180,10 @@ Animations should feel responsive and purposeful—confirming actions without sl
 - **Mobile**: 
   - Navigation: Fixed bottom tab bar on mobile replacing top nav
   - Search filters: Collapsible drawer sheet instead of sidebar
-  - Profile grid: Single column on mobile, 2 columns tablet, 3 columns desktop
+  - Profile grid: Single column on mobile, 2 columns tablet, 3 columns desktop, 4 columns wide screens
+  - Carousel: Shows 1 card on mobile, 2 on tablet, 3 on desktop
+  - View mode switcher: Icon-only on small screens, text+icon on larger screens
   - Forms: Stack all inputs vertically, full-width buttons
-  - Cards: Reduce padding (`p-4`), smaller font sizes (14px body)
+  - Cards: Maintain 3:4 aspect ratio, reduce padding (`p-4`), smaller font sizes (12px body)
+  - Cover media: Always display at full card width with proper aspect ratio
   - Real-time stats: Compact horizontal display in header on mobile

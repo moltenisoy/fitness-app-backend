@@ -29,6 +29,10 @@ export interface Profile {
   contactEmail: string
   contactPhone: string
   images: string[]
+  coverMedia?: {
+    type: 'image' | 'video'
+    url: string
+  }
   verified: boolean
   createdAt: number
   updatedAt: number

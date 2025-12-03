@@ -1,14 +1,22 @@
 import { useState, useMemo } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { SearchFilters } from './search-filters'
-import { ProfileCard } from './profile-card'
+import { ProfileCardVertical } from './profile-card-vertical'
+import { ProfileCarousel } from './profile-carousel'
 import { ProfileDetailDialog } from './profile-detail-dialog'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { SquaresFour, List, CaretCircleRight, Barbell, Buildings } from '@phosphor-icons/react'
 import type { Profile, Review, SearchFilters as SearchFiltersType } from '@/lib/types'
+
+type ViewMode = 'grid' | 'list' | 'carousel'
 
 export function HomePage() {
   const [profiles] = useKV<Profile[]>('profiles', [])
   const [reviews] = useKV<Review[]>('reviews', [])
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
+  const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [filters, setFilters] = useState<SearchFiltersType>({
     query: '',
     type: 'all',
@@ -75,6 +83,67 @@ export function HomePage() {
     return filtered
   }, [profiles, reviews, filters])
 
+  const trainers = useMemo(() => 
+    filteredProfiles.filter(p => p.type === 'trainer'),
+    [filteredProfiles]
+  )
+
+  const gyms = useMemo(() => 
+    filteredProfiles.filter(p => p.type === 'gym'),
+    [filteredProfiles]
+  )
+
+  const renderProfiles = (profileList: Profile[], title: string, icon: React.ReactNode) => {
+    if (profileList.length === 0) return null
+
+    return (
+      <section className="mb-12">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+            {icon}
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold">{title}</h2>
+            <p className="text-sm text-muted-foreground">
+              {profileList.length} {profileList.length === 1 ? 'perfil' : 'perfiles'}
+            </p>
+          </div>
+        </div>
+
+        {viewMode === 'carousel' ? (
+          <ProfileCarousel
+            profiles={profileList}
+            reviews={reviews || []}
+            onProfileClick={setSelectedProfile}
+          />
+        ) : viewMode === 'list' ? (
+          <div className="space-y-4">
+            {profileList.map((profile) => (
+              <div key={profile.id} className="max-w-2xl">
+                <ProfileCardVertical
+                  profile={profile}
+                  reviews={(reviews || []).filter(r => r.profileId === profile.id)}
+                  onClick={() => setSelectedProfile(profile)}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {profileList.map((profile) => (
+              <ProfileCardVertical
+                key={profile.id}
+                profile={profile}
+                reviews={(reviews || []).filter(r => r.profileId === profile.id)}
+                onClick={() => setSelectedProfile(profile)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
   return (
     <div className="container px-4 py-8">
       <div className="mb-8">
@@ -90,6 +159,29 @@ export function HomePage() {
         </aside>
 
         <main>
+          <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+            <div className="text-sm text-muted-foreground">
+              {filteredProfiles.length} {filteredProfiles.length === 1 ? 'resultado' : 'resultados'}
+            </div>
+            
+            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
+              <TabsList>
+                <TabsTrigger value="grid" className="gap-2">
+                  <SquaresFour size={16} />
+                  <span className="hidden sm:inline">Cuadrícula</span>
+                </TabsTrigger>
+                <TabsTrigger value="list" className="gap-2">
+                  <List size={16} />
+                  <span className="hidden sm:inline">Lista</span>
+                </TabsTrigger>
+                <TabsTrigger value="carousel" className="gap-2">
+                  <CaretCircleRight size={16} />
+                  <span className="hidden sm:inline">Carrusel</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
           {filteredProfiles.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-muted-foreground text-lg mb-2">
@@ -101,19 +193,17 @@ export function HomePage() {
             </div>
           ) : (
             <>
-              <div className="mb-4 text-sm text-muted-foreground">
-                {filteredProfiles.length} {filteredProfiles.length === 1 ? 'resultado' : 'resultados'}
-              </div>
-              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredProfiles.map((profile) => (
-                  <ProfileCard
-                    key={profile.id}
-                    profile={profile}
-                    reviews={(reviews || []).filter(r => r.profileId === profile.id)}
-                    onClick={() => setSelectedProfile(profile)}
-                  />
-                ))}
-              </div>
+              {filters.type === 'all' ? (
+                <>
+                  {renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={24} />)}
+                  {trainers.length > 0 && gyms.length > 0 && <Separator className="my-8" />}
+                  {renderProfiles(gyms, 'Gimnasios', <Buildings size={24} />)}
+                </>
+              ) : filters.type === 'trainer' ? (
+                renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={24} />)
+              ) : (
+                renderProfiles(gyms, 'Gimnasios', <Buildings size={24} />)
+              )}
             </>
           )}
         </main>

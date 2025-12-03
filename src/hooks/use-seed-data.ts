@@ -24,6 +24,10 @@ export function useSeedData() {
         contactEmail: 'maria.rodriguez@fitness.com',
         contactPhone: '+54 11 4567-8901',
         images: [],
+        coverMedia: {
+          type: 'image',
+          url: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&h=800&fit=crop&q=80'
+        },
         verified: true,
         createdAt: Date.now() - 7200000,
         updatedAt: Date.now() - 7200000
@@ -41,6 +45,10 @@ export function useSeedData() {
         contactEmail: 'info@powergym.com.ar',
         contactPhone: '+54 351 456-7890',
         images: [],
+        coverMedia: {
+          type: 'image',
+          url: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&h=800&fit=crop&q=80'
+        },
         verified: true,
         createdAt: Date.now() - 5400000,
         updatedAt: Date.now() - 5400000
@@ -58,6 +66,10 @@ export function useSeedData() {
         contactEmail: 'carlos.mendez@coach.com',
         contactPhone: '+54 341 234-5678',
         images: [],
+        coverMedia: {
+          type: 'image',
+          url: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&h=800&fit=crop&q=80'
+        },
         verified: true,
         createdAt: Date.now() - 3600000,
         updatedAt: Date.now() - 3600000
@@ -75,6 +87,10 @@ export function useSeedData() {
         contactEmail: 'contacto@fitzone.com.ar',
         contactPhone: '+54 11 5678-9012',
         images: [],
+        coverMedia: {
+          type: 'image',
+          url: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&h=800&fit=crop&q=80'
+        },
         verified: true,
         createdAt: Date.now() - 1800000,
         updatedAt: Date.now() - 1800000
@@ -92,6 +108,10 @@ export function useSeedData() {
         contactEmail: 'laura.fernandez@yoga.com',
         contactPhone: '+54 261 345-6789',
         images: [],
+        coverMedia: {
+          type: 'image',
+          url: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&h=800&fit=crop&q=80'
+        },
         verified: false,
         createdAt: Date.now() - 900000,
         updatedAt: Date.now() - 900000
