@@ -79,7 +79,7 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Functionality**: Intelligent content filtering detecting profanity, spam patterns, excessive links, suspicious text patterns, excessive caps
 - **Purpose**: Protect platform from abuse, reduce manual moderation, flag inappropriate content automatically
 - **Trigger**: Review submission, comment posting
-- **Progression**: User submits content → System scans for patterns → Flags inappropriate content → Routes to moderation queue → Admin reviews
+- **Progression**: User submits content → System scans for patterns → Flags inappropriate content ��� Routes to moderation queue → Admin reviews
 - **Success criteria**: Profanity detected accurately, spam patterns identified, flagged content hidden from public, false positives minimized
 
 ### Performance Optimizations
