@@ -2,10 +2,20 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { AuthDialog } from './auth-dialog'
-import { VisitorCounter } from './visitor-counter'
 import { useAuth } from '@/lib/auth-context'
-import { SignIn, SignOut, UserCircle } from '@phosphor-icons/react'
+import { 
+  SignIn, 
+  SignOut, 
+  UserCircle, 
+  House, 
+  Article, 
+  GearSix,
+  List,
+  Sparkle,
+  Lightning
+} from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from './ui/sheet'
 
 interface HeaderProps {
   onNavigate: (page: string) => void
@@ -15,15 +25,16 @@ interface HeaderProps {
 export function Header({ onNavigate, currentPage }: HeaderProps) {
   const { currentUser, logout } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const getRoleBadgeStyle = (role: string) => {
     switch (role) {
       case 'trainer':
-        return 'bg-secondary/10 text-secondary border-secondary/30'
+        return 'bg-secondary/20 text-secondary border-secondary/40'
       case 'gym':
-        return 'bg-primary/10 text-primary border-primary/30'
+        return 'bg-primary/20 text-primary border-primary/40'
       case 'admin':
-        return 'bg-accent/10 text-accent border-accent/30'
+        return 'bg-accent/20 text-accent border-accent/40'
       default:
         return 'bg-muted text-muted-foreground'
     }
@@ -42,96 +53,93 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
     }
   }
 
+  const menuItems = [
+    { id: 'home', label: 'Inicio', icon: House },
+    { id: 'articles', label: 'Artículos', icon: Article },
+  ]
+
+  if (currentUser && (currentUser.role === 'trainer' || currentUser.role === 'gym')) {
+    menuItems.push({ id: 'dashboard', label: 'Mi Perfil', icon: UserCircle })
+  }
+
+  if (currentUser && currentUser.role === 'admin') {
+    menuItems.push({ id: 'admin', label: 'Admin', icon: GearSix })
+  }
+
+  const handleNavigateAndClose = (page: string) => {
+    onNavigate(page)
+    setMobileMenuOpen(false)
+  }
+
   return (
     <>
       <motion.header 
-        className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 shadow-sm"
+        className="sticky top-0 z-50 w-full border-b-2 border-primary/10 bg-gradient-to-r from-background via-background to-primary/5 backdrop-blur-xl supports-[backdrop-filter]:bg-background/95 shadow-lg"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.3, type: "spring" }}
       >
-        <div className="container flex h-16 items-center justify-between px-4">
+        <div className="container flex h-20 items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-6">
-            <button
+            <motion.button
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-2 group"
+              className="flex items-center gap-3 group"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
             >
               <motion.div 
-                className="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
-                whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.15 }}
+                className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center shadow-lg"
+                whileHover={{ rotate: 5 }}
+                transition={{ duration: 0.2 }}
               >
-                FitConnect
+                <Lightning size={28} weight="fill" className="text-white" />
               </motion.div>
-              <Badge variant="outline" className="hidden md:flex text-xs bg-accent/10 text-accent border-accent/30">
-                Argentina
-              </Badge>
-            </button>
-            <nav className="hidden md:flex items-center gap-2">
-              <Button
-                variant={currentPage === 'home' ? 'default' : 'ghost'}
-                onClick={() => onNavigate('home')}
-                size="sm"
-                className={currentPage === 'home' ? 'shadow-sm' : ''}
-              >
-                Inicio
-              </Button>
-              <Button
-                variant={currentPage === 'articles' ? 'default' : 'ghost'}
-                onClick={() => onNavigate('articles')}
-                size="sm"
-                className={currentPage === 'articles' ? 'shadow-sm bg-success text-success-foreground hover:bg-success/90' : ''}
-              >
-                Artículos
-              </Button>
-              {currentUser && (currentUser.role === 'trainer' || currentUser.role === 'gym') && (
-                <Button
-                  variant={currentPage === 'dashboard' ? 'default' : 'ghost'}
-                  onClick={() => onNavigate('dashboard')}
-                  size="sm"
-                  className={currentPage === 'dashboard' ? 'shadow-sm' : ''}
+              <div className="flex flex-col">
+                <motion.div 
+                  className="text-2xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
                 >
-                  Mi Perfil
-                </Button>
-              )}
-              {currentUser && currentUser.role === 'admin' && (
-                <Button
-                  variant={currentPage === 'admin' ? 'default' : 'ghost'}
-                  onClick={() => onNavigate('admin')}
-                  size="sm"
-                  className={currentPage === 'admin' ? 'shadow-sm bg-accent text-accent-foreground hover:bg-accent/90' : ''}
-                >
-                  Admin
-                </Button>
-              )}
-            </nav>
+                  FitConnect
+                </motion.div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-xs bg-accent/10 text-accent border-accent/30 font-semibold">
+                    Argentina
+                  </Badge>
+                  <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30 font-semibold">
+                    2025
+                  </Badge>
+                </div>
+              </div>
+            </motion.button>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:block">
-              <VisitorCounter />
-            </div>
-
             {currentUser ? (
               <div className="flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-card border shadow-sm">
-                  <UserCircle size={20} className="text-primary" weight="duotone" />
+                <motion.div 
+                  className="hidden md:flex items-center gap-3 px-4 py-2 rounded-xl bg-gradient-to-r from-card to-primary/5 border-2 border-primary/20 shadow-md"
+                  whileHover={{ scale: 1.02 }}
+                >
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20">
+                    <UserCircle size={24} className="text-primary" weight="duotone" />
+                  </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-semibold leading-tight">{currentUser.name}</span>
-                    <Badge variant="outline" className={`text-xs mt-0.5 ${getRoleBadgeStyle(currentUser.role)}`}>
+                    <span className="text-sm font-bold leading-tight">{currentUser.name}</span>
+                    <Badge variant="outline" className={`text-xs mt-1 ${getRoleBadgeStyle(currentUser.role)}`}>
                       {getRoleLabel(currentUser.role)}
                     </Badge>
                   </div>
-                </div>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={logout}
-                  className="shadow-sm hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
-                >
-                  <SignOut className="mr-2" size={16} weight="bold" />
-                  <span className="hidden sm:inline">Salir</span>
-                </Button>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button 
+                    variant="outline" 
+                    size="default"
+                    onClick={logout}
+                    className="shadow-md hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 border-2 font-semibold"
+                  >
+                    <SignOut className="mr-2" size={18} weight="bold" />
+                    <span className="hidden sm:inline">Salir</span>
+                  </Button>
+                </motion.div>
               </div>
             ) : (
               <motion.div
@@ -140,56 +148,53 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
               >
                 <Button 
                   onClick={() => setAuthOpen(true)} 
-                  size="sm"
-                  className="shadow-md bg-gradient-to-r from-primary to-secondary hover:opacity-90 transition-opacity"
+                  size="default"
+                  className="shadow-lg bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-base border-2 border-primary/20"
                 >
-                  <SignIn className="mr-2" size={16} weight="bold" />
+                  <SignIn className="mr-2" size={20} weight="bold" />
                   Ingresar
+                  <Sparkle className="ml-2" size={16} weight="fill" />
                 </Button>
               </motion.div>
             )}
-          </div>
-        </div>
 
-        <div className="md:hidden border-t bg-card/50">
-          <nav className="container flex items-center gap-2 px-4 py-2 overflow-x-auto">
-            <Button
-              variant={currentPage === 'home' ? 'default' : 'ghost'}
-              onClick={() => onNavigate('home')}
-              size="sm"
-              className="flex-shrink-0"
-            >
-              Inicio
-            </Button>
-            <Button
-              variant={currentPage === 'articles' ? 'default' : 'ghost'}
-              onClick={() => onNavigate('articles')}
-              size="sm"
-              className={`flex-shrink-0 ${currentPage === 'articles' ? 'bg-success text-success-foreground hover:bg-success/90' : ''}`}
-            >
-              Artículos
-            </Button>
-            {currentUser && (currentUser.role === 'trainer' || currentUser.role === 'gym') && (
-              <Button
-                variant={currentPage === 'dashboard' ? 'default' : 'ghost'}
-                onClick={() => onNavigate('dashboard')}
-                size="sm"
-                className="flex-shrink-0"
-              >
-                Mi Perfil
-              </Button>
-            )}
-            {currentUser && currentUser.role === 'admin' && (
-              <Button
-                variant={currentPage === 'admin' ? 'default' : 'ghost'}
-                onClick={() => onNavigate('admin')}
-                size="sm"
-                className={`flex-shrink-0 ${currentPage === 'admin' ? 'bg-accent text-accent-foreground hover:bg-accent/90' : ''}`}
-              >
-                Admin
-              </Button>
-            )}
-          </nav>
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="lg:hidden border-2 shadow-md">
+                  <List size={24} weight="bold" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80">
+                <SheetHeader>
+                  <SheetTitle className="flex items-center gap-2">
+                    <Lightning size={24} weight="fill" className="text-primary" />
+                    <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                      Menú
+                    </span>
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="mt-8 space-y-2">
+                  {menuItems.map((item) => {
+                    const Icon = item.icon
+                    const isActive = currentPage === item.id
+                    return (
+                      <Button
+                        key={item.id}
+                        variant={isActive ? 'default' : 'ghost'}
+                        className={`w-full justify-start gap-3 h-12 ${
+                          isActive ? 'bg-gradient-to-r from-primary/20 to-primary/5 border border-primary/30' : ''
+                        }`}
+                        onClick={() => handleNavigateAndClose(item.id)}
+                      >
+                        <Icon size={20} weight={isActive ? 'fill' : 'regular'} />
+                        <span className="font-semibold">{item.label}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </motion.header>
 

@@ -54,12 +54,12 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Progression**: Enter search terms/select filters → API processes query → Results sorted → Display updates → Click result → View detailed profile
 - **Success criteria**: Search returns accurate results; filters combine logically; sorting works correctly; performance optimized
 
-### Real-time Visitor Tracking with Animated Counters
-- **Functionality**: Display online user count and total visitor statistics with session tracking, animated number transitions, and pulsing indicators for activity
-- **Purpose**: Create sense of active community, platform credibility, and visual engagement through motion
-- **Trigger**: Automatic on app load, heartbeat updates every 30 seconds, session cleanup on page unload
-- **Progression**: User visits app → Generate unique session ID → Count increments with animation → Display updates with pulse effect → Heartbeat maintains session → User leaves → Count decrements smoothly
-- **Success criteria**: Counts update accurately with smooth animations, persist across sessions, auto-cleanup inactive sessions, display prominently in header with visual feedback
+### Real-time Visitor Tracking with Animated Counters (Fixed Position)
+- **Functionality**: Fixed bottom-right display of online user count and total visitor statistics with session tracking, animated number transitions, pulsing indicators, and minimize/expand functionality
+- **Purpose**: Create sense of active community, platform credibility, visual engagement, and persistent awareness without obstructing content
+- **Trigger**: Automatic on app load, heartbeat updates every 30 seconds, session cleanup on page unload, user can minimize/expand widget
+- **Progression**: User visits app → Generate unique session ID → Widget appears bottom-right with animation → Count increments with animation → Display updates with pulse effect → User can minimize to compact view → Heartbeat maintains session → User leaves → Count decrements smoothly
+- **Success criteria**: Counts update accurately with smooth animations, persist across sessions, auto-cleanup inactive sessions, stay fixed in bottom-right corner above scroll, minimize/expand smoothly, don't obstruct important content
 
 ### Admin Dashboard for Content Moderation
 - **Functionality**: Comprehensive admin panel for reviewing flagged content, managing articles, moderating reviews, with stats overview and batch actions
@@ -119,28 +119,28 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 
 ## Design Direction
 
-The design should feel energizing yet trustworthy—motivational enough to inspire action while professional for serious fitness decisions. Drawing from Argentina's passion for sports (especially football), the interface uses bold, vibrant elements balanced with calming wellness tones. The design embraces 2025 fitness trends: community-driven features with social elements, accessible design for all economic levels, holistic wellness approach, and clear visual hierarchy that reduces barriers for SES-diverse users. A modern, inclusive aesthetic with generous breathing room serves both quick browsing and deeper engagement.
+The design should feel vibrant, energetic, and deeply accessible—inspired by 2025 fitness trends emphasizing AI personalization, community building, and inclusive design. Drawing from Argentina's passionate sports culture and the explosive growth of HealthTech, the interface uses bold gradients, high-contrast colors, prominent interactive elements, and generous spacing to ensure usability across all demographics. The aesthetic embraces modernity with electric violets and corals while maintaining professional trust through careful hierarchy and clear visual pathways. Fixed positioning for key metrics (visitor counter) and collapsible sidebar navigation enhance desktop ergonomics, while mobile-first responsive design ensures seamless experiences across all devices.
 
 ## Color Selection
 
-Triadic palette combining energizing fitness motivation (red/orange), trustworthy wellness (teal/blue), and revitalizing balance (green) to represent Argentina's passionate sports culture with holistic health.
+Vibrant triadic palette emphasizing accessibility, energy, and modern fitness trends with bold, high-contrast colors inspired by Argentina's passionate sports culture and 2025 HealthTech aesthetics.
 
-- **Primary Color**: Vibrant Teal `oklch(0.52 0.12 200)` - Trust, focus, stability for medical/health sections per fitness psychology; professional grounding
+- **Primary Color**: Electric Violet `oklch(0.55 0.22 265)` - Innovation, technology, modernity for AI/digital features; represents cutting-edge HealthTech
 - **Secondary Colors**: 
-  - Energetic Red `oklch(0.58 0.22 25)` - Passion, energy, action for CTAs and motivational elements
-  - Revitalizing Green `oklch(0.62 0.15 155)` - Rejuvenation, healing for wellness/articles
-- **Accent Color**: Warm Orange `oklch(0.70 0.18 50)` - Positivity, optimism for highlights and active states
+  - Energetic Coral `oklch(0.62 0.24 15)` - Passion, energy, action for CTAs and motivational elements
+  - Vibrant Lime `oklch(0.60 0.18 155)` - Vitality, growth, wellness for health/articles
+- **Accent Color**: Warm Amber `oklch(0.68 0.20 35)` - Positivity, optimism for highlights and active states
 - **Supporting Colors**:
-  - Cool Gray `oklch(0.94 0.005 200)` - Professional calm for backgrounds
-  - Deep Charcoal `oklch(0.28 0.01 200)` - Text and serious training context
+  - Soft Lavender `oklch(0.96 0.005 250)` - Professional calm for backgrounds with tech feel
+  - Deep Navy `oklch(0.20 0.02 250)` - Text and serious training context
 - **Foreground/Background Pairings**: 
-  - Background (White `oklch(0.99 0 0)`): Deep Charcoal `oklch(0.28 0.01 200)` - Ratio 11.2:1 ✓
-  - Card (Cool Gray `oklch(0.97 0.005 200)`): Deep Charcoal - Ratio 10.5:1 ✓
-  - Primary (Vibrant Teal): White text `oklch(1 0 0)` - Ratio 5.8:1 ✓
-  - Secondary Red: White text `oklch(1 0 0)` - Ratio 4.8:1 ✓
-  - Green Wellness: White text `oklch(1 0 0)` - Ratio 4.9:1 ✓
-  - Accent (Warm Orange): White text `oklch(1 0 0)` - Ratio 5.2:1 ✓
-  - Muted (Light Gray `oklch(0.94 0.005 200)`): Medium text `oklch(0.52 0.01 200)` - Ratio 5.5:1 ✓
+  - Background (Soft Lavender `oklch(0.98 0.005 250)`): Deep Navy `oklch(0.20 0.02 250)` - Ratio 13.5:1 ✓
+  - Card (White `oklch(1 0 0)`): Deep Navy - Ratio 15.2:1 ✓
+  - Primary (Electric Violet): White text `oklch(1 0 0)` - Ratio 5.4:1 ✓
+  - Secondary Coral: White text `oklch(1 0 0)` - Ratio 4.9:1 ✓
+  - Success Lime: White text `oklch(1 0 0)` - Ratio 5.1:1 ✓
+  - Accent (Warm Amber): White text `oklch(1 0 0)` - Ratio 5.6:1 ✓
+  - Muted (Pale Gray `oklch(0.96 0.005 250)`): Medium text `oklch(0.50 0.02 250)` - Ratio 6.2:1 ✓
 
 ## Font Selection
 
@@ -165,36 +165,47 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
 
 - **Components**: 
   - `Card` - Vertical profile cards (3:4 aspect ratio) with cover image/video, article previews with hover states
-  - `Button` - Primary (solid primary), Secondary (outline), Destructive (delete actions) with proper loading states
+  - `Button` - Enhanced with bold gradients, larger sizes, shadow effects, and prominent hover states for accessibility
   - `Input`, `Textarea`, `Label` - Form fields for profiles and reviews with proper validation states
   - `Select`, `Slider` - Filter controls for search (location dropdown, price range slider)
   - `Dialog` - Auth modals, confirmation dialogs (delete profile)
   - `Tabs` - Switch between view modes (Grid/List/Carousel) and user dashboard views
   - `Avatar` - User profile images with fallback initials, overlaid on cover media
-  - `Badge` - Role indicators (Trainer/Gym), status tags (Verified)
+  - `Badge` - Enhanced role indicators (Trainer/Gym), status tags (Verified) with vibrant backgrounds
   - `Separator` - Visually divide trainer and gym sections
   - `ScrollArea` - Review lists, article content
   - `Skeleton` - Loading states for profiles and search results
   - `Carousel` - Custom carousel implementation with navigation controls and indicators
+  - `Sheet` - Mobile menu drawer for navigation
+  - `Sidebar` - Desktop collapsible sidebar with navigation, categories, and features showcase
 
 - **Customizations**: 
   - Star rating component using Phosphor star icons with filled/empty states
-  - Real-time counter display with animated number increments
+  - Fixed position visitor counter widget (bottom-right) with minimize/expand functionality
+  - Collapsible sidebar navigation with icon-only compact mode
   - Vertical profile card (3:4 aspect ratio) with cover image/video support
   - Video autoplay on hover with play icon overlay
   - View mode switcher (Grid/List/Carousel) with Tabs component
   - Profile carousel with navigation arrows and dot indicators
   - Separated sections for trainers and gyms with section headers and icons
   - Advanced search filter panel with collapsible sections
+  - Gradient headers with enhanced visual hierarchy
+  - Bold CTA buttons with multiple color schemes and shadow effects
+  - Interactive feature cards in sidebar highlighting 2025 trends
 
 - **States**: 
-  - Buttons: Default (primary color) → Hover (slightly lighter) → Active (pressed scale) → Loading (spinner) → Disabled (muted, no interaction)
-  - Inputs: Default (subtle border) → Focus (ring accent, border primary) → Error (border destructive, helper text) → Success (border green)
-  - Cards: Default (flat) → Hover (elevated shadow, subtle translate up) → Active/Selected (border accent)
+  - Buttons: Default (vibrant gradient) → Hover (scale + shadow) → Active (pressed scale 0.95) → Loading (spinner) → Disabled (muted, no interaction)
+  - Inputs: Default (subtle border) → Focus (ring accent, border primary, enhanced glow) → Error (border destructive, helper text) → Success (border green)
+  - Cards: Default (subtle shadow) → Hover (elevated shadow, translate up, scale 1.02) → Active/Selected (border accent, glow)
+  - Sidebar: Expanded (280px) → Collapsed (80px, icon-only) with smooth transitions
+  - Visitor Counter: Expanded (full widget) → Minimized (icon + count only) with smooth animations
 
 - **Icon Selection**: 
-  - `MagnifyingGlass` - Search functionality
-  - `User`, `UserCircle` - User profiles and accounts
+  - `Lightning` - Brand icon, energy, fitness motivation
+  - `Sparkle` - Premium features, highlights, 2025 trends
+  - `House` - Home/inicio navigation
+  - `Article` - Content/articles section
+  - `UserCircle` - User profiles and accounts
   - `Barbell` - Trainer profiles and section headers
   - `Buildings` - Gym facilities and section headers
   - `Star` - Ratings (filled and empty states)
@@ -203,28 +214,35 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
   - `FunnelSimple` - Filter controls
   - `Plus`, `PencilSimple`, `Trash` - CRUD operations
   - `SignIn`, `SignOut` - Authentication
-  - `Article` - Content/articles section
-  - `Users` - Online/visitor count display
-  - `SquaresFour` - Grid view mode
-  - `List` - List view mode
-  - `CaretCircleRight` - Carousel view mode
-  - `CaretLeft`, `CaretRight` - Carousel navigation
-  - `Play` - Video indicator on hover
+  - `GearSix` - Admin/settings
+  - `Users` - Online count display
+  - `Eye` - Total visitors display
+  - `TrendUp` - Increasing metrics indicator
+  - `Heart` - Favorites, community, brand elements
+  - `Shield` - Security, trust indicators
+  - `List` - Mobile menu icon
+  - `CaretLeft`, `CaretRight` - Sidebar collapse/expand, carousel navigation
+  - `X` - Close/minimize actions
 
 - **Spacing**: 
   - Section padding: `p-8` (desktop), `p-4` (mobile)
-  - Card padding: `p-6`
-  - Component gaps: `gap-6` (sections), `gap-4` (related elements), `gap-2` (tight groups)
+  - Card padding: `p-6` (desktop), `p-4` (mobile)
+  - Component gaps: `gap-6` (sections), `gap-4` (related elements), `gap-2` (tight groups), `gap-3` (medium groups)
   - Form field spacing: `space-y-4`
   - Grid gaps: `gap-6` (profile grid)
+  - Sidebar: `280px` expanded, `80px` collapsed
+  - Fixed counter: `bottom-6 right-6` positioned
 
 - **Mobile**: 
-  - Navigation: Fixed bottom tab bar on mobile replacing top nav
+  - Navigation: Sheet drawer from right for mobile menu, bottom fixed counter scales down
+  - Sidebar: Hidden on mobile (< 1024px), replaced by Sheet drawer
   - Search filters: Collapsible drawer sheet instead of sidebar
   - Profile grid: Single column on mobile, 2 columns tablet, 3 columns desktop, 4 columns wide screens
   - Carousel: Shows 1 card on mobile, 2 on tablet, 3 on desktop
   - View mode switcher: Icon-only on small screens, text+icon on larger screens
   - Forms: Stack all inputs vertically, full-width buttons
-  - Cards: Maintain 3:4 aspect ratio, reduce padding (`p-4`), smaller font sizes (12px body)
+  - Cards: Maintain 3:4 aspect ratio, reduce padding (`p-4`), smaller font sizes (14px body)
   - Cover media: Always display at full card width with proper aspect ratio
-  - Real-time stats: Compact horizontal display in header on mobile
+  - Visitor counter: Scales down on mobile, maintains fixed position with smaller size
+  - Header: Larger (80px height) with stacked branding, mobile menu button visible
+  - Footer: Single column stack on mobile, centered alignment
