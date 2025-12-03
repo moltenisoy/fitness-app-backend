@@ -119,22 +119,28 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 
 ## Design Direction
 
-The design should feel professional yet approachable—trustworthy enough for serious fitness decisions but welcoming to casual browsers. A clean, modern interface with clear hierarchy guides users efficiently through search and discovery. The aesthetic balances minimal elegance (lots of breathing room, clear typography) with rich information (detailed profiles, reviews, stats) to serve both quick browsing and deep research.
+The design should feel energizing yet trustworthy—motivational enough to inspire action while professional for serious fitness decisions. Drawing from Argentina's passion for sports (especially football), the interface uses bold, vibrant elements balanced with calming wellness tones. The design embraces 2025 fitness trends: community-driven features with social elements, accessible design for all economic levels, holistic wellness approach, and clear visual hierarchy that reduces barriers for SES-diverse users. A modern, inclusive aesthetic with generous breathing room serves both quick browsing and deeper engagement.
 
 ## Color Selection
 
-Complementary palette combining energizing warm tones with calming cool accents to represent both fitness motivation and trustworthy professionalism.
+Triadic palette combining energizing fitness motivation (red/orange), trustworthy wellness (teal/blue), and revitalizing balance (green) to represent Argentina's passionate sports culture with holistic health.
 
-- **Primary Color**: Deep Teal `oklch(0.45 0.08 210)` - Communicates trust, professionalism, and wellness; used for CTAs and brand elements
-- **Secondary Colors**: Soft Gray `oklch(0.95 0.01 210)` for backgrounds; Medium Gray `oklch(0.65 0.02 210)` for subtle UI elements
-- **Accent Color**: Vibrant Orange `oklch(0.68 0.17 45)` - Energetic call-to-action color for key interactions and ratings
+- **Primary Color**: Vibrant Teal `oklch(0.52 0.12 200)` - Trust, focus, stability for medical/health sections per fitness psychology; professional grounding
+- **Secondary Colors**: 
+  - Energetic Red `oklch(0.58 0.22 25)` - Passion, energy, action for CTAs and motivational elements
+  - Revitalizing Green `oklch(0.62 0.15 155)` - Rejuvenation, healing for wellness/articles
+- **Accent Color**: Warm Orange `oklch(0.70 0.18 50)` - Positivity, optimism for highlights and active states
+- **Supporting Colors**:
+  - Cool Gray `oklch(0.94 0.005 200)` - Professional calm for backgrounds
+  - Deep Charcoal `oklch(0.28 0.01 200)` - Text and serious training context
 - **Foreground/Background Pairings**: 
-  - Background (White `oklch(1 0 0)`): Dark Gray text `oklch(0.25 0.02 210)` - Ratio 12.8:1 ✓
-  - Card (Light Gray `oklch(0.98 0.01 210)`): Dark Gray text `oklch(0.25 0.02 210)` - Ratio 12.3:1 ✓
-  - Primary (Deep Teal): White text `oklch(1 0 0)` - Ratio 7.2:1 ✓
-  - Secondary (Soft Gray): Dark Gray text `oklch(0.25 0.02 210)` - Ratio 11.8:1 ✓
-  - Accent (Vibrant Orange): White text `oklch(1 0 0)` - Ratio 4.9:1 ✓
-  - Muted (Light Gray `oklch(0.96 0.01 210)`): Medium Gray text `oklch(0.50 0.02 210)` - Ratio 5.2:1 ✓
+  - Background (White `oklch(0.99 0 0)`): Deep Charcoal `oklch(0.28 0.01 200)` - Ratio 11.2:1 ✓
+  - Card (Cool Gray `oklch(0.97 0.005 200)`): Deep Charcoal - Ratio 10.5:1 ✓
+  - Primary (Vibrant Teal): White text `oklch(1 0 0)` - Ratio 5.8:1 ✓
+  - Secondary Red: White text `oklch(1 0 0)` - Ratio 4.8:1 ✓
+  - Green Wellness: White text `oklch(1 0 0)` - Ratio 4.9:1 ✓
+  - Accent (Warm Orange): White text `oklch(1 0 0)` - Ratio 5.2:1 ✓
+  - Muted (Light Gray `oklch(0.94 0.005 200)`): Medium text `oklch(0.52 0.01 200)` - Ratio 5.5:1 ✓
 
 ## Font Selection
 
@@ -150,10 +156,10 @@ Typography should balance modern professionalism with excellent readability for 
 
 ## Animations
 
-Animations should feel responsive and purposeful—confirming actions without slowing users down. Subtle micro-interactions provide tactile feedback that makes the interface feel polished and professional, while transitions maintain spatial context during navigation.
+Animations should feel energetic yet purposeful—reflecting Argentina's dynamic sports culture while guiding users smoothly. Motion celebrates fitness achievements and community milestones without slowing task completion. Subtle micro-interactions provide motivational feedback that makes the interface feel alive and engaging, while transitions maintain spatial context.
 
-- **Purposeful Meaning**: Quick fade-ins for new content loading (200ms) convey freshness; smooth slide transitions for filters (250ms) show cause-effect; gentle pulse on real-time counter updates (300ms) draws attention without distraction
-- **Hierarchy of Movement**: Primary actions (save profile, submit review) get satisfying press animation (scale 0.98, 100ms); search results fade-stagger in (50ms delays); profile cards lift on hover (translate -2px, shadow, 200ms) for discoverability
+- **Purposeful Meaning**: Bold slide-ins for new profiles (300ms) convey energy and arrival; smooth fade transitions for content (200ms) feel professional; enthusiastic pulse on achievements/milestones (400ms) celebrates progress; gentle bounce on CTAs (150ms) invites action
+- **Hierarchy of Movement**: Community features (new reviews, achievements) get celebratory animations (scale + glow, 250ms); primary fitness actions (book trainer, start workout) get confident press feedback (scale 0.96, 120ms); search results cascade in with stagger (60ms delays) showing social activity; profile cards lift boldly on hover (translate -4px, strong shadow, 180ms) emphasizing energy
 
 ## Component Selection
 

@@ -7,7 +7,9 @@ import { ProfileDetailDialog } from './profile-detail-dialog'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { SquaresFour, List, CaretCircleRight, Barbell, Buildings } from '@phosphor-icons/react'
+import { Badge } from '@/components/ui/badge'
+import { SquaresFour, List, CaretCircleRight, Barbell, Buildings, TrendUp, Users, Heart, Sparkle } from '@phosphor-icons/react'
+import { motion } from 'framer-motion'
 import type { Profile, Review, SearchFilters as SearchFiltersType } from '@/lib/types'
 
 type ViewMode = 'grid' | 'list' | 'carousel'
@@ -93,19 +95,34 @@ export function HomePage() {
     [filteredProfiles]
   )
 
-  const renderProfiles = (profileList: Profile[], title: string, icon: React.ReactNode) => {
+  const communityStats = useMemo(() => {
+    const totalReviews = reviews?.length || 0
+    const avgRating = reviews && reviews.length > 0
+      ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+      : '0'
+    const totalProfiles = profiles?.length || 0
+    
+    return { totalReviews, avgRating, totalProfiles }
+  }, [profiles, reviews])
+
+  const renderProfiles = (profileList: Profile[], title: string, icon: React.ReactNode, accentColor: string) => {
     if (profileList.length === 0) return null
 
     return (
-      <section className="mb-12">
+      <motion.section 
+        className="mb-12"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
         <div className="flex items-center gap-3 mb-6">
-          <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+          <div className={`flex items-center justify-center h-12 w-12 rounded-xl ${accentColor} shadow-sm`}>
             {icon}
           </div>
           <div>
-            <h2 className="text-2xl font-bold">{title}</h2>
+            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
             <p className="text-sm text-muted-foreground">
-              {profileList.length} {profileList.length === 1 ? 'perfil' : 'perfiles'}
+              {profileList.length} {profileList.length === 1 ? 'profesional' : 'profesionales'} disponibles
             </p>
           </div>
         </div>
@@ -118,102 +135,158 @@ export function HomePage() {
           />
         ) : viewMode === 'list' ? (
           <div className="space-y-4">
-            {profileList.map((profile) => (
-              <div key={profile.id} className="max-w-2xl">
+            {profileList.map((profile, index) => (
+              <motion.div 
+                key={profile.id} 
+                className="max-w-2xl"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.2, delay: index * 0.05 }}
+              >
                 <ProfileCardVertical
                   profile={profile}
                   reviews={(reviews || []).filter(r => r.profileId === profile.id)}
                   onClick={() => setSelectedProfile(profile)}
                 />
-              </div>
+              </motion.div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {profileList.map((profile) => (
-              <ProfileCardVertical
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {profileList.map((profile, index) => (
+              <motion.div
                 key={profile.id}
-                profile={profile}
-                reviews={(reviews || []).filter(r => r.profileId === profile.id)}
-                onClick={() => setSelectedProfile(profile)}
-              />
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: index * 0.06 }}
+              >
+                <ProfileCardVertical
+                  profile={profile}
+                  reviews={(reviews || []).filter(r => r.profileId === profile.id)}
+                  onClick={() => setSelectedProfile(profile)}
+                />
+              </motion.div>
             ))}
           </div>
         )}
-      </section>
+      </motion.section>
     )
   }
 
   return (
-    <div className="container px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-2">Encuentra tu Entrenador o Gimnasio Ideal</h1>
-        <p className="text-muted-foreground text-lg">
-          Conecta con los mejores profesionales del fitness en Argentina
-        </p>
-      </div>
-
-      <div className="grid lg:grid-cols-[300px_1fr] gap-6">
-        <aside className="lg:sticky lg:top-24 h-fit">
-          <SearchFilters filters={filters} onFiltersChange={setFilters} />
-        </aside>
-
-        <main>
-          <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-            <div className="text-sm text-muted-foreground">
-              {filteredProfiles.length} {filteredProfiles.length === 1 ? 'resultado' : 'resultados'}
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      <div className="container px-4 py-8">
+        <motion.div 
+          className="mb-8"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
+            <div>
+              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                Encuentra tu Entrenador o Gimnasio Ideal
+              </h1>
+              <p className="text-muted-foreground text-lg">
+                Conecta con los mejores profesionales del fitness en Argentina
+              </p>
             </div>
-            
-            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
-              <TabsList>
-                <TabsTrigger value="grid" className="gap-2">
-                  <SquaresFour size={16} />
-                  <span className="hidden sm:inline">Cuadrícula</span>
-                </TabsTrigger>
-                <TabsTrigger value="list" className="gap-2">
-                  <List size={16} />
-                  <span className="hidden sm:inline">Lista</span>
-                </TabsTrigger>
-                <TabsTrigger value="carousel" className="gap-2">
-                  <CaretCircleRight size={16} />
-                  <span className="hidden sm:inline">Carrusel</span>
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
           </div>
 
-          {filteredProfiles.length === 0 ? (
-            <div className="text-center py-16">
-              <p className="text-muted-foreground text-lg mb-2">
-                No se encontraron resultados
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Intenta ajustar los filtros de búsqueda
-              </p>
-            </div>
-          ) : (
-            <>
-              {filters.type === 'all' ? (
-                <>
-                  {renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={24} />)}
-                  {trainers.length > 0 && gyms.length > 0 && <Separator className="my-8" />}
-                  {renderProfiles(gyms, 'Gimnasios', <Buildings size={24} />)}
-                </>
-              ) : filters.type === 'trainer' ? (
-                renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={24} />)
-              ) : (
-                renderProfiles(gyms, 'Gimnasios', <Buildings size={24} />)
-              )}
-            </>
-          )}
-        </main>
-      </div>
+          <div className="flex flex-wrap gap-4 mt-6">
+            <Badge variant="outline" className="px-4 py-2 text-sm border-primary/30 bg-primary/5">
+              <Users className="mr-2" size={16} />
+              {communityStats.totalProfiles} Profesionales
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm border-secondary/30 bg-secondary/5">
+              <Heart className="mr-2" size={16} />
+              {communityStats.totalReviews} Reseñas
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm border-accent/30 bg-accent/5">
+              <Sparkle className="mr-2" size={16} />
+              Calificación {communityStats.avgRating} ★
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
+              <TrendUp className="mr-2" size={16} />
+              Acceso para Todos
+            </Badge>
+          </div>
+        </motion.div>
 
-      <ProfileDetailDialog
-        profile={selectedProfile}
-        open={!!selectedProfile}
-        onOpenChange={(open) => !open && setSelectedProfile(null)}
-      />
+        <div className="grid lg:grid-cols-[320px_1fr] gap-8">
+          <aside className="lg:sticky lg:top-24 h-fit">
+            <SearchFilters filters={filters} onFiltersChange={setFilters} />
+          </aside>
+
+          <main>
+            <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+              <div className="flex items-center gap-3">
+                <div className="text-sm font-medium bg-card px-4 py-2 rounded-lg border shadow-sm">
+                  {filteredProfiles.length} {filteredProfiles.length === 1 ? 'resultado' : 'resultados'}
+                </div>
+              </div>
+              
+              <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
+                <TabsList className="bg-card">
+                  <TabsTrigger value="grid" className="gap-2">
+                    <SquaresFour size={18} weight="duotone" />
+                    <span className="hidden sm:inline">Cuadrícula</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="list" className="gap-2">
+                    <List size={18} weight="duotone" />
+                    <span className="hidden sm:inline">Lista</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="carousel" className="gap-2">
+                    <CaretCircleRight size={18} weight="duotone" />
+                    <span className="hidden sm:inline">Carrusel</span>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
+            {filteredProfiles.length === 0 ? (
+              <motion.div 
+                className="text-center py-20 bg-card rounded-2xl border shadow-sm"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="flex justify-center mb-4">
+                  <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
+                    <TrendUp size={32} className="text-muted-foreground" />
+                  </div>
+                </div>
+                <p className="text-muted-foreground text-lg mb-2 font-medium">
+                  No se encontraron resultados
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Intenta ajustar los filtros de búsqueda para encontrar más opciones
+                </p>
+              </motion.div>
+            ) : (
+              <>
+                {filters.type === 'all' ? (
+                  <>
+                    {renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={28} weight="duotone" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')}
+                    {trainers.length > 0 && gyms.length > 0 && <Separator className="my-12" />}
+                    {renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={28} weight="duotone" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')}
+                  </>
+                ) : filters.type === 'trainer' ? (
+                  renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={28} weight="duotone" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')
+                ) : (
+                  renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={28} weight="duotone" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')
+                )}
+              </>
+            )}
+          </main>
+        </div>
+
+        <ProfileDetailDialog
+          profile={selectedProfile}
+          open={!!selectedProfile}
+          onOpenChange={(open) => !open && setSelectedProfile(null)}
+        />
+      </div>
     </div>
   )
 }
