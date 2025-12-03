@@ -19,6 +19,15 @@ export function useSeedData() {
         name: 'María Rodríguez',
         bio: 'Entrenadora personal certificada con 10 años de experiencia. Especializada en entrenamiento funcional y pérdida de peso. Mi enfoque es personalizado y basado en objetivos reales.',
         services: ['Entrenamiento Personalizado', 'Planes Nutricionales', 'Entrenamiento Online', 'Preparación Física'],
+        specialties: ['Entrenamiento Personal', 'Funcional', 'Nutrición Deportiva'],
+        schedule: {
+          'Lunes': [{ start: '08:00', end: '12:00' }, { start: '16:00', end: '20:00' }],
+          'Martes': [{ start: '08:00', end: '12:00' }, { start: '16:00', end: '20:00' }],
+          'Miércoles': [{ start: '08:00', end: '12:00' }, { start: '16:00', end: '20:00' }],
+          'Jueves': [{ start: '08:00', end: '12:00' }, { start: '16:00', end: '20:00' }],
+          'Viernes': [{ start: '08:00', end: '12:00' }, { start: '16:00', end: '20:00' }],
+          'Sábado': [{ start: '09:00', end: '13:00' }]
+        },
         priceRange: { min: 8000, max: 15000 },
         location: { city: 'Buenos Aires', province: 'Buenos Aires', address: 'Av. Santa Fe 2450' },
         contactEmail: 'maria.rodriguez@fitness.com',
@@ -40,6 +49,16 @@ export function useSeedData() {
         name: 'PowerGym Centro',
         bio: 'Gimnasio equipado con la última tecnología en máquinas de musculación y cardio. Clases grupales todos los días. Ambiente motivador y profesional.',
         services: ['Musculación', 'Clases Grupales', 'Spinning', 'CrossFit', 'Yoga', 'Pilates'],
+        specialties: ['Musculación', 'Crossfit', 'Spinning', 'Yoga', 'Pilates'],
+        schedule: {
+          'Lunes': [{ start: '06:00', end: '23:00' }],
+          'Martes': [{ start: '06:00', end: '23:00' }],
+          'Miércoles': [{ start: '06:00', end: '23:00' }],
+          'Jueves': [{ start: '06:00', end: '23:00' }],
+          'Viernes': [{ start: '06:00', end: '23:00' }],
+          'Sábado': [{ start: '08:00', end: '20:00' }],
+          'Domingo': [{ start: '09:00', end: '14:00' }]
+        },
         priceRange: { min: 12000, max: 20000 },
         location: { city: 'Córdoba', province: 'Córdoba', address: 'Av. Colón 1234' },
         contactEmail: 'info@powergym.com.ar',
@@ -61,6 +80,14 @@ export function useSeedData() {
         name: 'Carlos Méndez',
         bio: 'Coach deportivo especializado en alto rendimiento. Trabajo con atletas de diferentes disciplinas. Enfoque en fuerza, velocidad y resistencia.',
         services: ['Entrenamiento Deportivo', 'Alto Rendimiento', 'Preparación Física', 'Rehabilitación Deportiva'],
+        specialties: ['HIIT', 'Funcional', 'Rehabilitación'],
+        schedule: {
+          'Lunes': [{ start: '07:00', end: '11:00' }, { start: '17:00', end: '21:00' }],
+          'Martes': [{ start: '07:00', end: '11:00' }, { start: '17:00', end: '21:00' }],
+          'Miércoles': [{ start: '07:00', end: '11:00' }, { start: '17:00', end: '21:00' }],
+          'Jueves': [{ start: '07:00', end: '11:00' }, { start: '17:00', end: '21:00' }],
+          'Viernes': [{ start: '07:00', end: '11:00' }, { start: '17:00', end: '21:00' }]
+        },
         priceRange: { min: 10000, max: 18000 },
         location: { city: 'Rosario', province: 'Santa Fe', address: 'Bv. Oroño 567' },
         contactEmail: 'carlos.mendez@coach.com',
@@ -82,6 +109,16 @@ export function useSeedData() {
         name: 'FitZone Palermo',
         bio: 'Espacio moderno y amplio con todas las comodidades. Clases para todos los niveles, desde principiantes hasta avanzados. Vestuarios premium y estacionamiento.',
         services: ['Musculación', 'Cardio', 'Funcional', 'Zumba', 'Body Pump', 'Natación'],
+        specialties: ['Musculación', 'Cardio', 'Funcional', 'Natación', 'Entrenamiento Grupal'],
+        schedule: {
+          'Lunes': [{ start: '06:00', end: '22:00' }],
+          'Martes': [{ start: '06:00', end: '22:00' }],
+          'Miércoles': [{ start: '06:00', end: '22:00' }],
+          'Jueves': [{ start: '06:00', end: '22:00' }],
+          'Viernes': [{ start: '06:00', end: '22:00' }],
+          'Sábado': [{ start: '08:00', end: '18:00' }],
+          'Domingo': [{ start: '09:00', end: '13:00' }]
+        },
         priceRange: { min: 15000, max: 25000 },
         location: { city: 'Buenos Aires', province: 'Buenos Aires', address: 'Thames 1890' },
         contactEmail: 'contacto@fitzone.com.ar',
@@ -103,6 +140,13 @@ export function useSeedData() {
         name: 'Laura Fernández',
         bio: 'Instructora de yoga y pilates con certificación internacional. Mi misión es ayudarte a conectar cuerpo y mente a través del movimiento consciente.',
         services: ['Yoga', 'Pilates', 'Meditación', 'Stretching'],
+        specialties: ['Yoga', 'Pilates'],
+        schedule: {
+          'Lunes': [{ start: '09:00', end: '13:00' }, { start: '18:00', end: '21:00' }],
+          'Miércoles': [{ start: '09:00', end: '13:00' }, { start: '18:00', end: '21:00' }],
+          'Viernes': [{ start: '09:00', end: '13:00' }, { start: '18:00', end: '21:00' }],
+          'Sábado': [{ start: '10:00', end: '12:00' }]
+        },
         priceRange: { min: 6000, max: 12000 },
         location: { city: 'Mendoza', province: 'Mendoza', address: 'San Martín 789' },
         contactEmail: 'laura.fernandez@yoga.com',

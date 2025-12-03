@@ -219,6 +219,7 @@ class APIService {
         p.name.toLowerCase().includes(query) ||
         p.bio.toLowerCase().includes(query) ||
         p.services.some(s => s.toLowerCase().includes(query)) ||
+        p.specialties.some(s => s.toLowerCase().includes(query)) ||
         p.location.city.toLowerCase().includes(query)
       )
     }
@@ -237,6 +238,31 @@ class APIService {
       )
     }
 
+    if (filters.specialties.length > 0) {
+      results = results.filter(p =>
+        filters.specialties.some(specialty => p.specialties.includes(specialty))
+      )
+    }
+
+    if (filters.availableDays.length > 0) {
+      results = results.filter(p => {
+        if (!p.schedule) return false
+        return filters.availableDays.some(day => 
+          p.schedule[day] && p.schedule[day].length > 0
+        )
+      })
+    }
+
+    if (filters.timePreference !== 'all') {
+      results = results.filter(p => {
+        if (!p.schedule) return false
+        const hasMatchingTime = Object.values(p.schedule).some(slots =>
+          slots.some(slot => this.matchesTimePreference(slot, filters.timePreference))
+        )
+        return hasMatchingTime
+      })
+    }
+
     if (filters.minRating > 0) {
       results = results.filter(p => {
         const profileReviews = reviews.filter(r => r.profileId === p.id && !r.flagged)
@@ -251,6 +277,23 @@ class APIService {
     return {
       success: true,
       data: results
+    }
+  }
+
+  private matchesTimePreference(slot: { start: string; end: string }, preference: 'morning' | 'afternoon' | 'evening' | 'all'): boolean {
+    if (preference === 'all') return true
+    
+    const startHour = parseInt(slot.start.split(':')[0])
+    
+    switch (preference) {
+      case 'morning':
+        return startHour >= 6 && startHour < 12
+      case 'afternoon':
+        return startHour >= 12 && startHour < 18
+      case 'evening':
+        return startHour >= 18 && startHour < 23
+      default:
+        return false
     }
   }
 

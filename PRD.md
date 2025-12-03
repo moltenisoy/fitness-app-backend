@@ -47,12 +47,26 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Progression**: View profile → Click review button → Rate stars → Write comment → Content check → Submit → Moderation flag if needed → Appears on profile
 - **Success criteria**: Reviews save to profiles, inappropriate content flagged, users limited to one review per profile, spam prevented, average ratings calculated
 
-### Advanced Search & Filtering with Sorting
-- **Functionality**: Multi-parameter search with filters (location, price range, rating, service type) and sorting (name, date, rating)
-- **Purpose**: Help users quickly find fitness professionals matching their exact needs
+### Advanced Search & Filtering with Sorting and Specialty/Schedule Filters
+- **Functionality**: Multi-parameter search with filters (location, price range, rating, service type, specialties, available days, time preferences) and sorting (name, date, rating)
+- **Purpose**: Help users quickly find fitness professionals matching their exact needs including specialized services and convenient schedules
 - **Trigger**: Search bar input or filter selection
-- **Progression**: Enter search terms/select filters → API processes query → Results sorted → Display updates → Click result → View detailed profile
-- **Success criteria**: Search returns accurate results; filters combine logically; sorting works correctly; performance optimized
+- **Progression**: Enter search terms/select filters → Choose specialties (badges) → Select preferred days → Pick time slot (morning/afternoon/evening) → API processes query → Results sorted → Display updates → Click result → View detailed profile with schedule
+- **Success criteria**: Search returns accurate results; filters combine logically; specialty and schedule filters work seamlessly; sorting works correctly; performance optimized; active filter count displayed
+
+### Specialty Selection System
+- **Functionality**: Visual badge-based specialty selection with 16+ fitness categories (Entrenamiento Personal, Crossfit, Yoga, Pilates, Funcional, Musculación, Cardio, HIIT, Spinning, Box, Artes Marciales, Natación, Running, Nutrición Deportiva, Rehabilitación, Entrenamiento Grupal)
+- **Purpose**: Allow users to find professionals with specific expertise areas, improve matching quality
+- **Trigger**: Expand filters panel, click on specialty badges
+- **Progression**: Open filters → See specialty badges → Click to select/deselect → Selected badges highlight → Results filter instantly → Clear all option available
+- **Success criteria**: All specialties selectable, multiple selections allowed, visual feedback clear, filters update results immediately, easy to clear selections
+
+### Schedule Availability Filters
+- **Functionality**: Day-of-week selection (Lunes-Domingo) and time preference filtering (morning 6-12, afternoon 12-18, evening 18-23)
+- **Purpose**: Match users with professionals who have availability that fits their schedule, reduce mismatches
+- **Trigger**: Expand filters panel, select days or time preferences
+- **Progression**: Open filters → Select preferred days (badge UI) → Choose time slot dropdown → Results filter to show only matching availability → View professional's full schedule in profile
+- **Success criteria**: Day filters work correctly, time slots filter accurately, professionals without schedules excluded appropriately, clear visual indication of selections
 
 ### Real-time Visitor Tracking with Animated Counters (Fixed Position)
 - **Functionality**: Fixed bottom-right display of online user count and total visitor statistics with session tracking, animated number transitions, pulsing indicators, and minimize/expand functionality

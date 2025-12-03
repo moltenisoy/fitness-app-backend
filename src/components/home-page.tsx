@@ -29,7 +29,10 @@ export function HomePage() {
     minPrice: 0,
     maxPrice: 100000,
     minRating: 0,
-    sortBy: 'recent'
+    sortBy: 'recent',
+    specialties: [],
+    availableDays: [],
+    timePreference: 'all'
   })
 
   const filteredProfiles = useMemo(() => {

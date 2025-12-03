@@ -97,6 +97,8 @@ export function DashboardPage() {
         name: formData.name,
         bio: formData.bio,
         services: servicesArray,
+        specialties: [],
+        schedule: {},
         priceRange: {
           min: formData.minPrice,
           max: formData.maxPrice

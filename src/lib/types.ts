@@ -9,6 +9,35 @@ export interface User {
   createdAt: number
 }
 
+export type Specialty = 
+  | 'Entrenamiento Personal'
+  | 'Crossfit'
+  | 'Yoga'
+  | 'Pilates'
+  | 'Funcional'
+  | 'Musculación'
+  | 'Cardio'
+  | 'HIIT'
+  | 'Spinning'
+  | 'Box'
+  | 'Artes Marciales'
+  | 'Natación'
+  | 'Running'
+  | 'Nutrición Deportiva'
+  | 'Rehabilitación'
+  | 'Entrenamiento Grupal'
+
+export type DayOfWeek = 'Lunes' | 'Martes' | 'Miércoles' | 'Jueves' | 'Viernes' | 'Sábado' | 'Domingo'
+
+export interface TimeSlot {
+  start: string
+  end: string
+}
+
+export interface Schedule {
+  [key: string]: TimeSlot[]
+}
+
 export interface Profile {
   id: string
   userId: string
@@ -17,6 +46,8 @@ export interface Profile {
   name: string
   bio: string
   services: string[]
+  specialties: Specialty[]
+  schedule: Schedule
   priceRange: {
     min: number
     max: number
@@ -68,6 +99,9 @@ export interface SearchFilters {
   maxPrice: number
   minRating: number
   sortBy: 'recent' | 'rating' | 'name'
+  specialties: Specialty[]
+  availableDays: DayOfWeek[]
+  timePreference: 'morning' | 'afternoon' | 'evening' | 'all'
 }
 
 export interface VisitorStats {
