@@ -116,18 +116,18 @@ export function HomePage() {
 
     return (
       <motion.section 
-        className="mb-12"
+        className="mb-8 md:mb-12"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <div className="flex items-center gap-3 mb-6">
-          <div className={`flex items-center justify-center h-12 w-12 rounded-xl ${accentColor} shadow-sm`}>
+        <div className="flex items-center gap-3 mb-4 md:mb-6">
+          <div className={`flex items-center justify-center h-10 w-10 md:h-12 md:w-12 rounded-xl ${accentColor} shadow-sm`}>
             {icon}
           </div>
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-            <p className="text-sm text-muted-foreground">
+            <h2 className="text-xl md:text-2xl font-bold tracking-tight">{title}</h2>
+            <p className="text-xs md:text-sm text-muted-foreground">
               {profileList.length} {profileList.length === 1 ? 'profesional' : 'profesionales'} disponibles
             </p>
           </div>
@@ -144,7 +144,7 @@ export function HomePage() {
             {profileList.map((profile, index) => (
               <motion.div 
                 key={profile.id} 
-                className="max-w-2xl"
+                className="max-w-full md:max-w-2xl"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, delay: index * 0.05 }}
@@ -158,7 +158,7 @@ export function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
             {profileList.map((profile, index) => (
               <motion.div
                 key={profile.id}
@@ -181,47 +181,47 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <div className="container px-4 py-8">
+      <div className="container px-4 py-6 md:py-8">
         {sectionMode === 'home' ? (
           <>
             <motion.div 
-              className="mb-12 text-center"
+              className="mb-8 md:mb-12 text-center"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
                 Encuentra tu Camino al Fitness
               </h1>
-              <p className="text-foreground/80 text-xl max-w-3xl mx-auto">
+              <p className="text-foreground/80 text-base sm:text-lg md:text-xl max-w-3xl mx-auto px-4">
                 Conecta con los mejores entrenadores y gimnasios de Argentina
               </p>
               
-              <div className="flex flex-wrap justify-center gap-4 mt-8">
-                <Badge variant="outline" className="px-6 py-3 text-base border-primary/30 bg-primary/10">
-                  <Users className="mr-2" size={20} />
+              <div className="flex flex-wrap justify-center gap-3 md:gap-4 mt-6 md:mt-8 px-2">
+                <Badge variant="outline" className="px-4 py-2 md:px-6 md:py-3 text-sm md:text-base border-primary/30 bg-primary/10">
+                  <Users className="mr-2" size={18} />
                   {communityStats.totalProfiles} Profesionales
                 </Badge>
-                <Badge variant="outline" className="px-6 py-3 text-base border-secondary/30 bg-secondary/10">
-                  <Heart className="mr-2" size={20} />
+                <Badge variant="outline" className="px-4 py-2 md:px-6 md:py-3 text-sm md:text-base border-secondary/30 bg-secondary/10">
+                  <Heart className="mr-2" size={18} />
                   {communityStats.totalReviews} Reseñas
                 </Badge>
-                <Badge variant="outline" className="px-6 py-3 text-base border-accent/30 bg-accent/10">
-                  <Sparkle className="mr-2" size={20} />
+                <Badge variant="outline" className="px-4 py-2 md:px-6 md:py-3 text-sm md:text-base border-accent/30 bg-accent/10">
+                  <Sparkle className="mr-2" size={18} />
                   Calificación {communityStats.avgRating} ★
                 </Badge>
-                <Badge variant="outline" className="px-6 py-3 text-base border-success/30 bg-success/10">
-                  <TrendUp className="mr-2" size={20} />
+                <Badge variant="outline" className="px-4 py-2 md:px-6 md:py-3 text-sm md:text-base border-success/30 bg-success/10">
+                  <TrendUp className="mr-2" size={18} />
                   Acceso para Todos
                 </Badge>
               </div>
             </motion.div>
 
-            <div className="grid md:grid-cols-2 gap-8 max-w-7xl mx-auto mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-7xl mx-auto mb-8 md:mb-12">
               <SectionPreview
                 title="Entrenadores"
                 description="Profesionales dedicados a tu transformación"
-                icon={<Barbell size={36} weight="duotone" className="text-white" />}
+                icon={<Barbell size={32} weight="duotone" className="text-white md:w-9 md:h-9" />}
                 profiles={trainers}
                 accentColor="bg-gradient-to-br from-secondary to-secondary/80"
                 gradientFrom="from-secondary/90"
@@ -235,7 +235,7 @@ export function HomePage() {
               <SectionPreview
                 title="Gimnasios"
                 description="Instalaciones equipadas para tu éxito"
-                icon={<Buildings size={36} weight="duotone" className="text-white" />}
+                icon={<Buildings size={32} weight="duotone" className="text-white md:w-9 md:h-9" />}
                 profiles={gyms}
                 accentColor="bg-gradient-to-br from-primary to-primary/80"
                 gradientFrom="from-primary/90"
@@ -249,7 +249,7 @@ export function HomePage() {
           </>
         ) : (
           <>
-            <div className="flex items-center gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 md:gap-4 mb-6 md:mb-8">
               <Button
                 variant="outline"
                 size="lg"
@@ -260,21 +260,21 @@ export function HomePage() {
                 className="gap-2"
               >
                 <House size={20} weight="duotone" />
-                Inicio
+                <span className="hidden sm:inline">Inicio</span>
               </Button>
-              <Separator orientation="vertical" className="h-8" />
-              <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+              <Separator orientation="vertical" className="hidden sm:block h-8" />
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
                 {sectionMode === 'trainers' ? 'Entrenadores Personales' : 'Gimnasios y Centros'}
               </h1>
             </div>
 
-            <div className="space-y-8">
+            <div className="space-y-6 md:space-y-8">
               <div className="w-full">
                 <SearchFilters filters={filters} onFiltersChange={setFilters} />
               </div>
 
               <main>
-                <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 md:mb-8 gap-4">
                   <div className="flex items-center gap-3">
                     <div className="text-sm font-medium bg-card px-4 py-2 rounded-lg border shadow-sm">
                       {sectionMode === 'trainers' ? trainers.length : gyms.length} {(sectionMode === 'trainers' ? trainers.length : gyms.length) === 1 ? 'resultado' : 'resultados'}
@@ -301,28 +301,28 @@ export function HomePage() {
 
                 {(sectionMode === 'trainers' ? trainers : gyms).length === 0 ? (
                   <motion.div 
-                    className="text-center py-20 bg-card rounded-2xl border shadow-sm"
+                    className="text-center py-16 md:py-20 bg-card rounded-2xl border shadow-sm"
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.3 }}
                   >
                     <div className="flex justify-center mb-4">
-                      <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
-                        <TrendUp size={32} className="text-muted-foreground" />
+                      <div className="h-14 w-14 md:h-16 md:w-16 rounded-full bg-muted flex items-center justify-center">
+                        <TrendUp size={28} className="text-muted-foreground md:w-8 md:h-8" />
                       </div>
                     </div>
-                    <p className="text-muted-foreground text-lg mb-2 font-medium">
+                    <p className="text-muted-foreground text-base md:text-lg mb-2 font-medium">
                       No se encontraron resultados
                     </p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground px-4">
                       Intenta ajustar los filtros de búsqueda para encontrar más opciones
                     </p>
                   </motion.div>
                 ) : (
                   <>
                     {sectionMode === 'trainers' 
-                      ? renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={28} weight="duotone" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')
-                      : renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={28} weight="duotone" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')
+                      ? renderProfiles(trainers, 'Entrenadores Personales', <Barbell size={24} weight="duotone" className="md:w-7 md:h-7" />, 'bg-gradient-to-br from-secondary/20 to-secondary/10 text-secondary')
+                      : renderProfiles(gyms, 'Gimnasios y Centros', <Buildings size={24} weight="duotone" className="md:w-7 md:h-7" />, 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary')
                     }
                   </>
                 )}

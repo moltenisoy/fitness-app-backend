@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { AuthDialog } from './auth-dialog'
 import { useAuth } from '@/lib/auth-context'
+import { useTheme } from '@/hooks/use-theme'
 import { 
   SignIn, 
   SignOut, 
@@ -12,7 +13,9 @@ import {
   GearSix,
   List,
   Sparkle,
-  Lightning
+  Lightning,
+  Moon,
+  Sun
 } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from './ui/sheet'
@@ -24,6 +27,7 @@ interface HeaderProps {
 
 export function Header({ onNavigate, currentPage }: HeaderProps) {
   const { currentUser, logout } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const [authOpen, setAuthOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -79,32 +83,32 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
         animate={{ y: 0 }}
         transition={{ duration: 0.3, type: "spring" }}
       >
-        <div className="container flex h-20 items-center justify-between px-4 lg:px-6">
-          <div className="flex items-center gap-6">
+        <div className="container flex h-16 md:h-20 items-center justify-between px-4 lg:px-6">
+          <div className="flex items-center gap-4 md:gap-6">
             <motion.button
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-3 group"
+              className="flex items-center gap-2 md:gap-3 group"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
             >
               <motion.div 
-                className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center shadow-lg"
+                className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center shadow-lg"
                 whileHover={{ rotate: 5 }}
                 transition={{ duration: 0.2 }}
               >
-                <Lightning size={28} weight="fill" className="text-background" />
+                <Lightning size={24} weight="fill" className="text-background md:w-7 md:h-7" />
               </motion.div>
               <div className="flex flex-col">
                 <motion.div 
-                  className="text-2xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+                  className="text-lg md:text-2xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
                 >
                   FitConnect
                 </motion.div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs bg-accent/20 text-accent border-accent/50 font-semibold">
+                <div className="flex items-center gap-1.5 md:gap-2">
+                  <Badge variant="outline" className="text-[10px] md:text-xs bg-accent/20 text-accent border-accent/50 font-semibold px-1.5 md:px-2 py-0">
                     Argentina
                   </Badge>
-                  <Badge variant="outline" className="text-xs bg-primary/20 text-primary border-primary/50 font-semibold">
+                  <Badge variant="outline" className="text-[10px] md:text-xs bg-primary/20 text-primary border-primary/50 font-semibold px-1.5 md:px-2 py-0">
                     2025
                   </Badge>
                 </div>
@@ -112,9 +116,24 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
             </motion.button>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Button 
+                variant="outline" 
+                size="icon"
+                onClick={toggleTheme}
+                className="shadow-lg border-2 border-border hover:bg-accent/20 hover:border-accent/50 h-9 w-9 md:h-10 md:w-10"
+              >
+                {theme === 'dark' ? (
+                  <Sun size={18} weight="fill" className="text-accent md:w-5 md:h-5" />
+                ) : (
+                  <Moon size={18} weight="fill" className="text-primary md:w-5 md:h-5" />
+                )}
+              </Button>
+            </motion.div>
+            
             {currentUser ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 md:gap-3">
                 <motion.div 
                   className="hidden md:flex items-center gap-3 px-4 py-2 rounded-xl bg-gradient-to-r from-primary/10 to-secondary/10 border-2 border-primary/30 shadow-lg"
                   whileHover={{ scale: 1.02 }}
@@ -134,9 +153,9 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                     variant="outline" 
                     size="default"
                     onClick={logout}
-                    className="shadow-lg hover:bg-destructive/20 hover:text-destructive hover:border-destructive/50 border-2 border-border font-semibold"
+                    className="shadow-lg hover:bg-destructive/20 hover:text-destructive hover:border-destructive/50 border-2 border-border font-semibold h-9 md:h-10"
                   >
-                    <SignOut className="mr-2" size={18} weight="bold" />
+                    <SignOut className="md:mr-2" size={18} weight="bold" />
                     <span className="hidden sm:inline">Salir</span>
                   </Button>
                 </motion.div>
@@ -149,19 +168,20 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                 <Button 
                   onClick={() => setAuthOpen(true)} 
                   size="default"
-                  className="shadow-xl bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-base border-2 border-primary/30 text-background"
+                  className="shadow-xl bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-sm md:text-base border-2 border-primary/30 text-background h-9 md:h-10 px-3 md:px-4"
                 >
-                  <SignIn className="mr-2" size={20} weight="bold" />
-                  Ingresar
-                  <Sparkle className="ml-2" size={16} weight="fill" />
+                  <SignIn className="mr-1 md:mr-2" size={18} weight="bold" />
+                  <span className="hidden sm:inline">Ingresar</span>
+                  <span className="sm:hidden">Entrar</span>
+                  <Sparkle className="ml-1 md:ml-2" size={14} weight="fill" />
                 </Button>
               </motion.div>
             )}
 
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="lg:hidden border-2 border-border shadow-lg">
-                  <List size={24} weight="bold" />
+                <Button variant="outline" size="icon" className="lg:hidden border-2 border-border shadow-lg h-9 w-9 md:h-10 md:w-10">
+                  <List size={20} weight="bold" className="md:w-6 md:h-6" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-80 bg-card">
@@ -191,6 +211,29 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                       </Button>
                     )
                   })}
+                  
+                  <div className="pt-4 border-t border-border">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start gap-3 h-12"
+                      onClick={() => {
+                        toggleTheme()
+                        setMobileMenuOpen(false)
+                      }}
+                    >
+                      {theme === 'dark' ? (
+                        <>
+                          <Sun size={20} weight="fill" className="text-accent" />
+                          <span className="font-semibold">Modo Claro</span>
+                        </>
+                      ) : (
+                        <>
+                          <Moon size={20} weight="fill" className="text-primary" />
+                          <span className="font-semibold">Modo Oscuro</span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>

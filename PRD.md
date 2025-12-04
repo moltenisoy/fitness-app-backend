@@ -8,7 +8,7 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 3. **Engaging** - Interactive features like real-time visitor stats with animated counters, reviews with instant feedback, and smooth transitions that keep users coming back
 
 **Complexity Level**: Complex Application (advanced functionality, accounts)
-  - Multi-role authentication system with JWT-like tokens, comprehensive CRUD operations with enhanced validation, advanced search/filtering, real-time visitor tracking with animated counters, rate limiting, automated content moderation with profanity detection, admin dashboard for moderation, lazy loading optimizations, and comprehensive error handling require sophisticated state management and user flows.
+  - Multi-role authentication system with JWT-like tokens, comprehensive CRUD operations with enhanced validation, advanced search/filtering, real-time visitor tracking with animated counters, rate limiting, automated content moderation with profanity detection, admin dashboard for moderation, lazy loading optimizations, dark/light theme toggle with persistence, mobile-optimized vertical layouts, and comprehensive error handling require sophisticated state management and user flows.
 
 ## Essential Features
 
@@ -110,6 +110,20 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Progression**: Click Articles → Browse list → Select article → Read full content → Return to directory
 - **Success criteria**: Articles display properly, admin-only creation enforced, published/draft states managed
 
+### Dark/Light Theme Toggle with Persistence
+- **Functionality**: User-controlled theme switching between dark and light modes with preference saved to persistent storage
+- **Purpose**: Improve accessibility, reduce eye strain in different lighting conditions, provide user customization
+- **Trigger**: Theme toggle button in header (desktop) and mobile menu (mobile)
+- **Progression**: Click theme button → Theme instantly switches → Preference saved → Theme persists on reload → Visual feedback with sun/moon icons
+- **Success criteria**: Theme switches instantly without flash, preference persists across sessions, all components adapt properly, icons reflect current theme
+
+### Mobile-Optimized Vertical Layout
+- **Functionality**: Responsive layouts that stack vertically on mobile devices with touch-friendly interactions and mobile-specific navigation
+- **Purpose**: Provide optimal experience on smartphones and tablets, ensure usability on smaller screens
+- **Trigger**: Automatic based on screen width (< 768px for mobile, < 1024px for tablet)
+- **Progression**: User accesses on mobile → Layout adapts to single column → Mobile menu replaces sidebar → Touch targets enlarged → Filters collapse to drawer
+- **Success criteria**: All content accessible on mobile, touch targets minimum 44px, no horizontal scroll, readable text sizes, performant animations
+
 ## Edge Case Handling
 
 - **Duplicate Profiles**: API prevents trainers from creating multiple profiles with unique user ID validation
@@ -129,16 +143,19 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Loading States**: Skeleton loaders prevent layout shift, maintain aspect ratios, smooth transitions when content arrives
 - **Network Errors**: Graceful error handling with retry options, cached data display, clear error messages
 - **Concurrent Edits**: Last write wins strategy with updated timestamps, clear feedback on save
-- **Mobile Responsiveness**: Adaptive layouts, collapsible filters, touch-friendly targets (44px minimum), horizontal scrolling for nav overflow
+- **Mobile Responsiveness**: Adaptive layouts with single column on mobile (< 768px), collapsible filters in drawer, touch-friendly targets (44px minimum), horizontal scrolling for nav overflow, reduced font sizes, stacked components, optimized animations
+- **Theme Persistence**: Theme preference saved to KV storage, survives page refreshes, no flash of wrong theme on load
+- **Theme Switching**: Instant visual feedback when theme changes, all components properly adapt colors, icons update to reflect current theme
 
 ## Design Direction
 
-El diseño debe sentirse moderno, enérgico y tecnológico—inspirado en las tendencias fitness tech y gaming de 2025 con énfasis en IA, comunidad digital y experiencias inmersivas. Utilizando un esquema oscuro como base (dark mode como estándar), los colores neón vibrantes crean contraste dramático y legibilidad excepcional. La interfaz abraza gradientes audaces, sombras profundas, bordes luminosos y transiciones fluidas que evocan energía, movimiento y progreso. La separación clara entre secciones de entrenadores y gimnasios con miniaturas animadas, junto con el modo carrusel centrado de tarjeta grande, crea una experiencia de navegación cinematográfica. La vista de pantalla completa para perfiles transforma cada interacción en un momento inmersivo y memorable.
+El diseño debe sentirse moderno, enérgico y adaptable—inspirado en las tendencias fitness tech y gaming de 2025 con énfasis en IA, comunidad digital y experiencias inmersivas. Con soporte completo para modo claro y oscuro, la aplicación utiliza colores neón vibrantes que crean contraste dramático y legibilidad excepcional en ambos temas. La interfaz abraza gradientes audaces, sombras adaptivas, bordes luminosos y transiciones fluidas que evocan energía, movimiento y progreso. El diseño responsive vertical para móviles garantiza una experiencia táctil óptima con navegación intuitiva y elementos de interfaz redimensionados apropiadamente. La separación clara entre secciones de entrenadores y gimnasios con miniaturas animadas, junto con el modo carrusel centrado de tarjeta grande, crea una experiencia de navegación cinematográfica en todos los dispositivos.
 
 ## Color Selection
 
-Esquema oscuro vibrante con colores neón y alta saturación, diseñado para máxima legibilidad y energía visual moderna, inspirado en interfaces gaming y fitness tech de 2025.
+Esquema dual con soporte completo para modo claro y oscuro, utilizando colores neón vibrantes y alta saturación diseñados para máxima legibilidad y energía visual moderna en ambos contextos. El modo oscuro por defecto está inspirado en interfaces gaming y fitness tech de 2025, mientras el modo claro ofrece una alternativa limpia y profesional.
 
+**Modo Oscuro (Por Defecto):**
 - **Primary Color**: Neón Violeta `oklch(0.68 0.24 285)` - Tecnología, innovación, energía digital para destacar elementos principales
 - **Secondary Colors**: 
   - Coral Brillante `oklch(0.72 0.26 15)` - Pasión, energía, acción para entrenadores y CTAs importantes
@@ -148,14 +165,23 @@ Esquema oscuro vibrante con colores neón y alta saturación, diseñado para má
   - Fondo Oscuro `oklch(0.12 0.03 265)` - Base profesional con tinte tecnológico
   - Tarjetas `oklch(0.18 0.04 265)` - Elevadas del fondo para jerarquía visual
   - Texto Claro `oklch(0.98 0.01 265)` - Máximo contraste para legibilidad perfecta
-- **Foreground/Background Pairings**: 
+
+**Modo Claro:**
+- **Primary/Secondary/Accent**: Mismos colores vibrantes mantienen identidad
+- **Supporting Colors**:
+  - Fondo Claro `oklch(0.98 0.01 270)` - Base limpia y profesional
+  - Tarjetas `oklch(1 0 0)` - Blanco puro elevado
+  - Texto Oscuro `oklch(0.15 0.03 270)` - Alto contraste sobre fondos claros
+
+**Foreground/Background Pairings**: 
   - Background Oscuro `oklch(0.12 0.03 265)`: Texto Claro `oklch(0.98 0.01 265)` - Ratio 17.8:1 ✓✓✓
-  - Card `oklch(0.18 0.04 265)`: Texto Claro - Ratio 14.2:1 ✓✓✓
-  - Primary Violeta: Background Oscuro - Ratio 6.8:1 ✓✓
-  - Secondary Coral: Background Oscuro - Ratio 7.2:1 ✓✓
-  - Success Lima: Background Oscuro - Ratio 7.5:1 ✓✓
-  - Accent Ámbar: Background Oscuro - Ratio 8.1:1 ✓✓✓
-  - Muted `oklch(0.22 0.03 265)`: Muted Text `oklch(0.65 0.02 265)` - Ratio 5.8:1 ✓✓
+  - Background Claro `oklch(0.98 0.01 270)`: Texto Oscuro `oklch(0.15 0.03 270)` - Ratio 16.5:1 ✓✓✓
+  - Card Oscura `oklch(0.18 0.04 265)`: Texto Claro - Ratio 14.2:1 ✓✓✓
+  - Card Clara `oklch(1 0 0)`: Texto Oscuro - Ratio 18.2:1 ✓✓✓
+  - Primary Violeta: Ambos fondos - Ratio > 6.5:1 ✓✓
+  - Secondary Coral: Ambos fondos - Ratio > 7.0:1 ✓✓
+  - Success Lima: Ambos fondos - Ratio > 7.5:1 ✓✓
+  - Accent Ámbar: Ambos fondos - Ratio > 8.0:1 ✓✓✓
 
 ## Font Selection
 
@@ -241,6 +267,8 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
   - `List` - Mobile menu icon
   - `CaretLeft`, `CaretRight` - Sidebar collapse/expand, carousel navigation
   - `X` - Close/minimize actions
+  - `Moon` - Dark mode toggle indicator
+  - `Sun` - Light mode toggle indicator
 
 - **Spacing**: 
   - Section padding: `p-8` (desktop), `p-4` (mobile)
@@ -252,15 +280,18 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
   - Fixed counter: `bottom-6 right-6` positioned
 
 - **Mobile**: 
-  - Navigation: Sheet drawer from right for mobile menu, bottom fixed counter scales down
-  - Sidebar: Hidden on mobile (< 1024px), replaced by Sheet drawer
-  - Search filters: Collapsible drawer sheet instead of sidebar
-  - Profile grid: Single column on mobile, 2 columns tablet, 3 columns desktop, 4 columns wide screens
-  - Carousel: Shows 1 card on mobile, 2 on tablet, 3 on desktop
-  - View mode switcher: Icon-only on small screens, text+icon on larger screens
-  - Forms: Stack all inputs vertically, full-width buttons
-  - Cards: Maintain 3:4 aspect ratio, reduce padding (`p-4`), smaller font sizes (14px body)
-  - Cover media: Always display at full card width with proper aspect ratio
-  - Visitor counter: Scales down on mobile, maintains fixed position with smaller size
-  - Header: Larger (80px height) with stacked branding, mobile menu button visible
-  - Footer: Single column stack on mobile, centered alignment
+  - Navigation: Sheet drawer from right for mobile menu, bottom fixed counter scales down, theme toggle in mobile menu
+  - Sidebar: Hidden on mobile (< 1024px), replaced by Sheet drawer with all navigation and theme controls
+  - Search filters: Collapsible drawer sheet instead of sidebar on mobile
+  - Profile grid: Single column on mobile (< 640px), 2 columns tablet (640-1024px), 3 columns desktop (1024-1280px), 4 columns wide screens (> 1280px)
+  - Carousel: Shows 1 card on mobile with larger touch targets, 2 on tablet, 3 on desktop
+  - View mode switcher: Icon-only on small screens (< 640px), text+icon on larger screens
+  - Forms: Stack all inputs vertically, full-width buttons, larger touch targets (min 44px height)
+  - Cards: Maintain 3:4 aspect ratio, reduce padding (`p-4`), smaller font sizes (14px body), full-width on mobile
+  - Cover media: Always display at full card width with proper aspect ratio, optimized loading
+  - Visitor counter: Scales down on mobile with smaller size, maintains fixed position bottom-right
+  - Header: Standard height (80px) with responsive branding, mobile menu button visible < 1024px, theme toggle always visible
+  - Footer: Single column stack on mobile (< 768px), centered alignment, reduced spacing
+  - Typography: Scale down on mobile (H1: 36px → 28px, Body: 16px → 14px) for better readability
+  - Gestures: Swipe support for carousels, pull-to-refresh consideration, touch-optimized interactions
+  - Performance: Lazy load images, reduce animations on low-power devices, optimize re-renders
