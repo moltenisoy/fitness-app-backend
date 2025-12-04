@@ -347,7 +347,11 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
                     value={formData.location?.province || ''}
                     onValueChange={(value) => setFormData({
                       ...formData,
-                      location: { ...formData.location!, province: value }
+                      location: { 
+                        city: formData.location?.city || '',
+                        address: formData.location?.address || '',
+                        province: value 
+                      }
                     })}
                   >
                     <SelectTrigger id="profile-province">
@@ -372,7 +376,11 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
                     value={formData.location?.city || ''}
                     onChange={(e) => setFormData({
                       ...formData,
-                      location: { ...formData.location!, city: e.target.value }
+                      location: { 
+                        province: formData.location?.province || '',
+                        address: formData.location?.address || '',
+                        city: e.target.value 
+                      }
                     })}
                   />
                 </div>
@@ -386,7 +394,11 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
                   value={formData.location?.address || ''}
                   onChange={(e) => setFormData({
                     ...formData,
-                    location: { ...formData.location!, address: e.target.value }
+                    location: { 
+                      province: formData.location?.province || '',
+                      city: formData.location?.city || '',
+                      address: e.target.value 
+                    }
                   })}
                 />
               </div>
@@ -497,7 +509,10 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
                       value={formData.priceRange?.min || ''}
                       onChange={(e) => setFormData({
                         ...formData,
-                        priceRange: { ...formData.priceRange!, min: Number(e.target.value) }
+                        priceRange: { 
+                          max: formData.priceRange?.max || 0, 
+                          min: Number(e.target.value) 
+                        }
                       })}
                     />
                   </div>
@@ -510,7 +525,10 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
                       value={formData.priceRange?.max || ''}
                       onChange={(e) => setFormData({
                         ...formData,
-                        priceRange: { ...formData.priceRange!, max: Number(e.target.value) }
+                        priceRange: { 
+                          min: formData.priceRange?.min || 0, 
+                          max: Number(e.target.value) 
+                        }
                       })}
                     />
                   </div>
