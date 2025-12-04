@@ -27,11 +27,18 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Success criteria**: Rate limits enforced, malformed requests rejected, consistent error messages, successful operations confirmed
 
 ### User Authentication & Roles
-- **Functionality**: Five-tier user system (Guest, User, Trainer, Gym, Admin) with role-based permissions
-- **Purpose**: Control access levels and enable role-specific features with proper authorization
+- **Functionality**: Five-tier user system (Guest, User, Trainer, Gym, Admin) with role-based permissions and profile photo support
+- **Purpose**: Control access levels and enable role-specific features with proper authorization and user personalization
 - **Trigger**: Login/Register buttons in header
-- **Progression**: Click auth button → Form appears → Enter credentials → Validation → Role selection (new users) → Dashboard access
-- **Success criteria**: Users can register, login, and access role-appropriate features; sessions persist; unauthorized actions blocked
+- **Progression**: Click auth button → Form appears → Enter credentials → Validation → Role selection (new users) → Dashboard access → Optional profile photo upload
+- **Success criteria**: Users can register, login, and access role-appropriate features; sessions persist; unauthorized actions blocked; profile photos upload and display correctly
+
+### Profile Photo Upload
+- **Functionality**: Registered users can upload, update, and delete profile photos with client-side preview and validation (max 5MB, images only)
+- **Purpose**: Enable user personalization, improve profile recognition, enhance community feel with visual identity
+- **Trigger**: Click avatar in header (desktop or mobile menu) when logged in
+- **Progression**: Click avatar → Dialog opens → Select file or trigger upload → Preview appears → Confirm upload → Photo saved → Avatar updates throughout app → Optional delete
+- **Success criteria**: Photos upload successfully, previews display correctly, file size/type validated, photos persist across sessions, avatars display in header/menu/dashboard, fallback initials shown when no photo, delete function works
 
 ### Trainer/Gym Profile Management with Validation
 - **Functionality**: Complete CRUD operations for professional profiles with server-side validation (bio, services, pricing, location, contact info)
@@ -209,9 +216,9 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
   - `Button` - Enhanced with bold gradients, larger sizes, shadow effects, and prominent hover states for accessibility
   - `Input`, `Textarea`, `Label` - Form fields for profiles and reviews with proper validation states
   - `Select`, `Slider` - Filter controls for search (location dropdown, price range slider)
-  - `Dialog` - Auth modals, confirmation dialogs (delete profile)
+  - `Dialog` - Auth modals, profile photo upload, confirmation dialogs (delete profile)
   - `Tabs` - Switch between view modes (Grid/List/Carousel) and user dashboard views
-  - `Avatar` - User profile images with fallback initials, overlaid on cover media
+  - `Avatar` - User profile images with fallback initials, overlaid on cover media, clickable for photo upload
   - `Badge` - Enhanced role indicators (Trainer/Gym), status tags (Verified) with vibrant backgrounds
   - `Separator` - Visually divide trainer and gym sections
   - `ScrollArea` - Review lists, article content
@@ -269,6 +276,9 @@ Animations should feel energetic yet purposeful—reflecting Argentina's dynamic
   - `X` - Close/minimize actions
   - `Moon` - Dark mode toggle indicator
   - `Sun` - Light mode toggle indicator
+  - `Camera` - Profile photo upload indicator
+  - `Upload` - File upload actions
+  - `User` - User profile fallback
 
 - **Spacing**: 
   - Section padding: `p-8` (desktop), `p-4` (mobile)
