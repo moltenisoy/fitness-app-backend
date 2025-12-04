@@ -7,6 +7,7 @@ import { HomePage } from '@/components/home-page'
 import { DashboardPage } from '@/components/dashboard-page'
 import { ArticlesPage } from '@/components/articles-page'
 import { AdminDashboard } from '@/components/admin-dashboard'
+import { MyProfiles } from '@/components/my-profiles'
 import { Toaster } from '@/components/ui/sonner'
 import { useSeedData } from '@/hooks/use-seed-data'
 import { useAuth } from '@/lib/auth-context'
@@ -17,7 +18,7 @@ function AppContent() {
   useSeedData()
   const { currentUser } = useAuth()
   const { theme } = useTheme()
-  const [currentPage, setCurrentPage] = useState<'home' | 'dashboard' | 'articles' | 'admin'>('home')
+  const [currentPage, setCurrentPage] = useState<'home' | 'dashboard' | 'articles' | 'admin' | 'my-profiles'>('home')
 
   useEffect(() => {
     const root = document.documentElement
@@ -29,7 +30,7 @@ function AppContent() {
   }, [theme])
 
   const handleNavigate = (page: string) => {
-    if (page === 'home' || page === 'dashboard' || page === 'articles' || page === 'admin') {
+    if (page === 'home' || page === 'dashboard' || page === 'articles' || page === 'admin' || page === 'my-profiles') {
       setCurrentPage(page)
     }
   }
@@ -46,6 +47,7 @@ function AppContent() {
           {currentPage === 'dashboard' && <DashboardPage />}
           {currentPage === 'articles' && <ArticlesPage />}
           {currentPage === 'admin' && <AdminDashboard />}
+          {currentPage === 'my-profiles' && <MyProfiles />}
         </main>
       </div>
       

@@ -40,6 +40,13 @@ A comprehensive fitness directory platform connecting users with trainers and gy
 - **Progression**: Click avatar → Dialog opens → Select file or trigger upload → Preview appears → Confirm upload → Photo saved → Avatar updates throughout app → Optional delete
 - **Success criteria**: Photos upload successfully, previews display correctly, file size/type validated, photos persist across sessions, avatars display in header/menu/dashboard, fallback initials shown when no photo, delete function works
 
+### Professional Profile Creation & Management
+- **Functionality**: Trainers and gyms can create multiple professional profiles with rich multimedia content (photos, videos), complete service details, pricing, schedules, specialties, and contact information. Profiles support image galleries (multiple photos up to 5MB each), presentation videos (up to 20MB), hourly schedule management, and service categorization.
+- **Purpose**: Enable fitness professionals to showcase their offerings comprehensively, attract clients with visual content, manage multiple locations/services, and maintain an up-to-date professional presence
+- **Trigger**: "Mis Perfiles" navigation link (visible only to trainers/gyms) or "Create New Profile" button
+- **Progression**: Navigate to My Profiles → Click Create → Fill multi-tab form (Basic info, Services, Schedule, Media) → Upload photos/videos → Define specialties → Set availability hours → Save → Profile appears in directory and personal dashboard
+- **Success criteria**: Multiple profiles can be created per user, multimedia uploads work correctly with validation, schedules display properly, profiles searchable in directory, edit/delete functions work, profile ownership verified, content persists correctly
+
 ### Trainer/Gym Profile Management with Validation
 - **Functionality**: Complete CRUD operations for professional profiles with server-side validation (bio, services, pricing, location, contact info)
 - **Purpose**: Allow fitness professionals to showcase their offerings with data integrity guarantees

@@ -12,7 +12,8 @@ import {
   Shield,
   CaretLeft,
   CaretRight,
-  Sparkle
+  Sparkle,
+  SquaresFour
 } from '@phosphor-icons/react'
 import { Button } from './ui/button'
 import { Badge } from './ui/badge'
@@ -40,6 +41,13 @@ export function AppSidebar({ currentPage, onNavigate }: AppSidebarProps) {
       icon: UserCircle, 
       color: 'text-secondary', 
       gradient: 'from-secondary/20 to-secondary/5' 
+    })
+    menuItems.push({ 
+      id: 'my-profiles', 
+      label: 'Mis Perfiles', 
+      icon: SquaresFour, 
+      color: 'text-accent', 
+      gradient: 'from-accent/20 to-accent/5' 
     })
   }
 

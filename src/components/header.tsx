@@ -71,6 +71,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
 
   if (currentUser && (currentUser.role === 'trainer' || currentUser.role === 'gym')) {
     menuItems.push({ id: 'dashboard', label: 'Mi Perfil', icon: UserCircle })
+    menuItems.push({ id: 'my-profiles', label: 'Mis Perfiles', icon: List })
   }
 
   if (currentUser && currentUser.role === 'admin') {
