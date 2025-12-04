@@ -7,6 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { 
   Warning, 
@@ -14,15 +17,24 @@ import {
   Trash, 
   Article as ArticleIcon, 
   ChatCircle,
-  ShieldCheck 
+  ShieldCheck,
+  ClockCounterClockwise,
+  XCircle,
+  User,
+  Buildings,
+  Phone,
+  Envelope
 } from '@phosphor-icons/react'
-import type { Review, Article } from '@/lib/types'
+import type { Review, Article, Profile } from '@/lib/types'
 
 export function AdminDashboard() {
   const { currentUser } = useAuth()
   const [reviews, setReviews] = useKV<Review[]>('reviews', [])
   const [articles, setArticles] = useKV<Article[]>('articles', [])
-  const [activeTab, setActiveTab] = useState('reviews')
+  const [profiles, setProfiles] = useKV<Profile[]>('profiles', [])
+  const [activeTab, setActiveTab] = useState('profiles')
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
+  const [rejectionReason, setRejectionReason] = useState('')
 
   if (currentUser?.role !== 'admin') {
     return (
@@ -42,6 +54,23 @@ export function AdminDashboard() {
 
   const flaggedReviews = (reviews || []).filter(r => r.flagged)
   const pendingArticles = (articles || []).filter(a => !a.published)
+  const pendingProfiles = (profiles || []).filter(p => p.status === 'pending')
+
+  const approveProfile = (profileId: string) => {
+    setProfiles((current) =>
+      (current || []).map(p => p.id === profileId ? { ...p, status: 'approved', verified: true } : p)
+    )
+    toast.success('Perfil aprobado y publicado. El usuario ha sido notificado.')
+  }
+
+  const rejectProfile = (profileId: string, reason: string) => {
+    setProfiles((current) =>
+      (current || []).map(p => p.id === profileId ? { ...p, status: 'rejected', adminNotes: reason } : p)
+    )
+    toast.success('Perfil rechazado. El usuario ha sido notificado.')
+    setSelectedProfile(null)
+    setRejectionReason('')
+  }
 
   const approveReview = (reviewId: string) => {
     setReviews((current) =>
@@ -76,7 +105,23 @@ export function AdminDashboard() {
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3 mb-8">
+      <div className="grid gap-6 md:grid-cols-4 mb-8">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Perfiles Pendientes
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-bold">{pendingProfiles.length}</span>
+              {pendingProfiles.length > 0 && (
+                <Badge variant="default" className="bg-primary">Nueva</Badge>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -122,6 +167,15 @@ export function AdminDashboard() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
+          <TabsTrigger value="profiles" className="gap-2">
+            <ClockCounterClockwise size={16} />
+            Perfiles Pendientes
+            {pendingProfiles.length > 0 && (
+              <Badge variant="default" className="ml-1 bg-primary">
+                {pendingProfiles.length}
+              </Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="reviews" className="gap-2">
             <ChatCircle size={16} />
             Reseñas Reportadas
@@ -141,6 +195,130 @@ export function AdminDashboard() {
             )}
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="profiles" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Perfiles en Espera de Aprobación</CardTitle>
+              <CardDescription>
+                Revisa y aprueba perfiles de entrenadores y gimnasios antes de que sean visibles al público
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {pendingProfiles.length === 0 ? (
+                <div className="text-center py-12">
+                  <CheckCircle size={48} className="mx-auto mb-4 text-success" />
+                  <p className="text-muted-foreground">
+                    No hay perfiles pendientes de revisión
+                  </p>
+                </div>
+              ) : (
+                <ScrollArea className="h-[600px]">
+                  <div className="space-y-4">
+                    {pendingProfiles.map((profile) => (
+                      <Card key={profile.id} className="border-2 border-primary/20">
+                        <CardContent className="p-6">
+                          <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-start gap-4">
+                              <div className={`p-3 rounded-xl ${profile.type === 'gym' ? 'bg-primary/10' : 'bg-secondary/10'}`}>
+                                {profile.type === 'gym' ? (
+                                  <Buildings size={32} weight="duotone" className="text-primary" />
+                                ) : (
+                                  <User size={32} weight="duotone" className="text-secondary" />
+                                )}
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-2 mb-1">
+                                  <h3 className="text-lg font-bold">{profile.name}</h3>
+                                  <Badge variant="outline" className={profile.type === 'gym' ? 'border-primary/40 bg-primary/10' : 'border-secondary/40 bg-secondary/10'}>
+                                    {profile.type === 'gym' ? 'Gimnasio' : 'Entrenador'}
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-muted-foreground mb-2">
+                                  Por: {profile.userName}
+                                </p>
+                                <p className="text-sm">
+                                  {profile.bio.length > 150 ? `${profile.bio.substring(0, 150)}...` : profile.bio}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <Separator className="my-4" />
+
+                          <div className="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                              <p className="text-xs font-semibold text-muted-foreground mb-1">Ubicación</p>
+                              <p className="text-sm">{profile.location.city}, {profile.location.province}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-muted-foreground mb-1">Precio (ARS)</p>
+                              <p className="text-sm">${profile.priceRange.min.toLocaleString()} - ${profile.priceRange.max.toLocaleString()}</p>
+                            </div>
+                          </div>
+
+                          <div className="mb-4">
+                            <p className="text-xs font-semibold text-muted-foreground mb-2">Servicios</p>
+                            <div className="flex flex-wrap gap-1">
+                              {profile.services.slice(0, 5).map((service, idx) => (
+                                <Badge key={idx} variant="secondary" className="text-xs">{service}</Badge>
+                              ))}
+                              {profile.services.length > 5 && (
+                                <Badge variant="secondary" className="text-xs">+{profile.services.length - 5}</Badge>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-4 mb-4">
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Envelope size={16} />
+                              {profile.contactEmail}
+                            </div>
+                            <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                              <Phone size={16} />
+                              {profile.contactPhone}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                              <p className="text-xs font-semibold text-muted-foreground mb-1">Fotos</p>
+                              <p className="text-sm">{profile.images.length} / {profile.type === 'gym' ? '15' : '10'}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-muted-foreground mb-1">Videos</p>
+                              <p className="text-sm">{profile.videos?.length || 0} / {profile.type === 'gym' ? '5' : '3'}</p>
+                            </div>
+                          </div>
+
+                          <Separator className="my-4" />
+
+                          <div className="flex gap-2">
+                            <Button
+                              onClick={() => approveProfile(profile.id)}
+                              className="flex-1 bg-success hover:bg-success/90"
+                            >
+                              <CheckCircle size={18} weight="bold" className="mr-2" />
+                              Aprobar
+                            </Button>
+                            <Button
+                              onClick={() => setSelectedProfile(profile)}
+                              variant="destructive"
+                              className="flex-1"
+                            >
+                              <XCircle size={18} weight="bold" className="mr-2" />
+                              Rechazar
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </ScrollArea>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         <TabsContent value="reviews" className="mt-6">
           <Card>
@@ -271,6 +449,51 @@ export function AdminDashboard() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!selectedProfile} onOpenChange={(open) => !open && setSelectedProfile(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rechazar Perfil</DialogTitle>
+            <DialogDescription>
+              Explica brevemente el motivo del rechazo. El usuario recibirá esta información por email a <strong>{selectedProfile?.contactEmail}</strong> y por teléfono a <strong>{selectedProfile?.contactPhone}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div>
+              <Label htmlFor="rejection-reason">Motivo del rechazo</Label>
+              <Textarea
+                id="rejection-reason"
+                placeholder="Ej: Las imágenes no cumplen con los estándares de calidad requeridos..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                rows={4}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSelectedProfile(null)
+                  setRejectionReason('')
+                }}
+                className="flex-1"
+              >
+                Cancelar
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => selectedProfile && rejectProfile(selectedProfile.id, rejectionReason)}
+                disabled={!rejectionReason.trim()}
+                className="flex-1"
+              >
+                <XCircle size={18} weight="bold" className="mr-2" />
+                Rechazar Perfil
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

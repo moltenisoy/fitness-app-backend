@@ -111,7 +111,9 @@ export function DashboardPage() {
         contactEmail: formData.contactEmail,
         contactPhone: formData.contactPhone,
         images: [],
-        verified: false
+        videos: [],
+        verified: false,
+        status: 'pending'
       })
 
       if (result.success) {

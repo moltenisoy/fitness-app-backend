@@ -10,13 +10,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useAuth } from '@/lib/auth-context'
 import { useKV } from '@github/spark/hooks'
 import { toast } from 'sonner'
 import { 
-  Plus, X, Upload, Image as ImageIcon, Video, File, 
+  Plus, X, Upload, Image as ImageIcon, Video, 
   MapPin, Phone, Envelope, Calendar, Clock, CurrencyDollar,
-  Buildings, User as UserIcon, Check
+  Buildings, User as UserIcon, Check, ClockCounterClockwise, Warning
 } from '@phosphor-icons/react'
 import type { Profile, Specialty, DayOfWeek, TimeSlot } from '@/lib/types'
 
@@ -49,6 +50,9 @@ const PROVINCES = [
   'Tierra del Fuego', 'Tucumán'
 ]
 
+const ADMIN_EMAIL = 'admin@fitconnect.com.ar'
+const ADMIN_PHONE = '+54 9 11 1234-5678'
+
 interface ProfileCreatorProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -76,9 +80,14 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
     contactEmail: currentUser?.email || '',
     contactPhone: '',
     images: [],
+    videos: [],
     coverMedia: undefined,
-    verified: false
+    verified: false,
+    status: 'pending'
   })
+
+  const maxImages = formData.type === 'gym' ? 15 : 10
+  const maxVideos = formData.type === 'gym' ? 5 : 3
 
   const [newService, setNewService] = useState('')
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>('Lunes')
@@ -92,7 +101,15 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
     const files = event.target.files
     if (!files) return
 
-    Array.from(files).forEach(file => {
+    const currentImages = formData.images || []
+    if (currentImages.length >= maxImages) {
+      toast.error(`Máximo ${maxImages} imágenes permitidas para ${formData.type === 'gym' ? 'gimnasios' : 'entrenadores'}`)
+      return
+    }
+
+    const filesToProcess = Array.from(files).slice(0, maxImages - currentImages.length)
+    
+    filesToProcess.forEach(file => {
       if (!file.type.startsWith('image/')) {
         toast.error('Solo se permiten archivos de imagen')
         return
@@ -105,47 +122,73 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
 
       const reader = new FileReader()
       reader.onloadend = () => {
-        setFormData(prev => ({
-          ...prev,
-          images: [...(prev.images || []), reader.result as string]
-        }))
+        setFormData(prev => {
+          const currentCount = (prev.images || []).length
+          if (currentCount < maxImages) {
+            return {
+              ...prev,
+              images: [...(prev.images || []), reader.result as string]
+            }
+          }
+          return prev
+        })
       }
       reader.readAsDataURL(file)
     })
   }
 
   const handleVideoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
+    const files = event.target.files
+    if (!files) return
 
-    if (!file.type.startsWith('video/')) {
-      toast.error('Solo se permiten archivos de video')
+    const currentVideos = formData.videos || []
+    if (currentVideos.length >= maxVideos) {
+      toast.error(`Máximo ${maxVideos} videos permitidos para ${formData.type === 'gym' ? 'gimnasios' : 'entrenadores'}`)
       return
     }
 
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error('Los videos deben ser menores a 20MB')
-      return
-    }
+    const filesToProcess = Array.from(files).slice(0, maxVideos - currentVideos.length)
 
-    const reader = new FileReader()
-    reader.onloadend = () => {
-      setFormData(prev => ({
-        ...prev,
-        coverMedia: {
-          type: 'video',
-          url: reader.result as string
-        }
-      }))
-      toast.success('Video de presentación agregado')
-    }
-    reader.readAsDataURL(file)
+    filesToProcess.forEach(file => {
+      if (!file.type.startsWith('video/')) {
+        toast.error('Solo se permiten archivos de video')
+        return
+      }
+
+      if (file.size > 50 * 1024 * 1024) {
+        toast.error('Los videos deben ser menores a 50MB')
+        return
+      }
+
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setFormData(prev => {
+          const currentCount = (prev.videos || []).length
+          if (currentCount < maxVideos) {
+            return {
+              ...prev,
+              videos: [...(prev.videos || []), reader.result as string]
+            }
+          }
+          return prev
+        })
+        toast.success('Video agregado exitosamente')
+      }
+      reader.readAsDataURL(file)
+    })
   }
 
   const handleRemoveImage = (index: number) => {
     setFormData(prev => ({
       ...prev,
       images: prev.images?.filter((_, i) => i !== index) || []
+    }))
+  }
+
+  const handleRemoveVideo = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      videos: prev.videos?.filter((_, i) => i !== index) || []
     }))
   }
 
@@ -209,6 +252,12 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
       return
     }
 
+    if (!formData.contactPhone) {
+      toast.error('El teléfono de contacto es obligatorio')
+      setCurrentTab('basic')
+      return
+    }
+
     if ((formData.services || []).length === 0) {
       toast.error('Agrega al menos un servicio')
       setCurrentTab('services')
@@ -224,6 +273,12 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
     if (!formData.priceRange?.min || !formData.priceRange?.max) {
       toast.error('Define el rango de precios')
       setCurrentTab('services')
+      return
+    }
+
+    if ((formData.images || []).length === 0) {
+      toast.error('Agrega al menos una imagen')
+      setCurrentTab('media')
       return
     }
 
@@ -244,10 +299,12 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
         priceRange: formData.priceRange!,
         location: formData.location!,
         contactEmail: formData.contactEmail!,
-        contactPhone: formData.contactPhone || '',
+        contactPhone: formData.contactPhone!,
         images: formData.images || [],
+        videos: formData.videos || [],
         coverMedia: formData.coverMedia,
         verified: false,
+        status: existingProfile?.status || 'pending',
         createdAt: existingProfile?.createdAt || now,
         updatedAt: now
       }
@@ -256,10 +313,13 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
         setProfiles(current => 
           (current || []).map(p => p.id === profile.id ? profile : p)
         )
-        toast.success('Perfil actualizado exitosamente')
+        toast.success('Perfil actualizado. Esperando aprobación del administrador.')
       } else {
         setProfiles(current => [...(current || []), profile])
-        toast.success('¡Perfil creado exitosamente! Ahora aparecerás en las búsquedas.')
+        toast.success(
+          `¡Perfil creado exitosamente! Tu perfil está en revisión. Recibirás un email de ${ADMIN_EMAIL} o una llamada al ${formData.contactPhone} una vez aprobado.`,
+          { duration: 8000 }
+        )
       }
 
       setSaving(false)
@@ -281,6 +341,7 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
         ref={videoInputRef}
         type="file"
         accept="video/*"
+        multiple
         onChange={handleVideoUpload}
         className="hidden"
       />
@@ -293,10 +354,20 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
             </DialogTitle>
             <DialogDescription>
               {formData.type === 'gym' 
-                ? 'Configura el perfil de tu gimnasio para que los usuarios puedan encontrarte'
-                : 'Configura tu perfil como entrenador para conectar con nuevos clientes'}
+                ? `Configura el perfil de tu gimnasio. Puedes agregar hasta ${maxImages} fotos y ${maxVideos} videos.`
+                : `Configura tu perfil como entrenador. Puedes agregar hasta ${maxImages} fotos y ${maxVideos} videos.`}
             </DialogDescription>
           </DialogHeader>
+
+          {!existingProfile && (
+            <Alert className="border-accent/50 bg-accent/10">
+              <ClockCounterClockwise size={18} className="text-accent" />
+              <AlertDescription className="text-sm ml-2">
+                Tu perfil será revisado por un administrador antes de ser publicado. 
+                Contacto del admin: <strong>{ADMIN_EMAIL}</strong> / <strong>{ADMIN_PHONE}</strong>
+              </AlertDescription>
+            </Alert>
+          )}
 
           <Tabs value={currentTab} onValueChange={setCurrentTab} className="mt-4">
             <TabsList className="grid grid-cols-4 w-full">
@@ -421,6 +492,7 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
                   <Label htmlFor="profile-phone" className="flex items-center gap-2">
                     <Phone size={18} />
                     Teléfono
+                    <span className="text-destructive ml-1">*</span>
                   </Label>
                   <Input
                     id="profile-phone"
@@ -613,17 +685,24 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
 
             <TabsContent value="media" className="space-y-4 mt-4">
               <div className="space-y-3">
-                <Label className="flex items-center gap-2">
-                  <ImageIcon size={18} />
-                  Galería de Fotos
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-2">
+                    <ImageIcon size={18} />
+                    Galería de Fotos
+                    <span className="text-destructive ml-1">*</span>
+                  </Label>
+                  <Badge variant="outline" className="text-xs">
+                    {(formData.images || []).length} / {maxImages}
+                  </Badge>
+                </div>
                 <p className="text-sm text-muted-foreground">
-                  Sube fotos de tus instalaciones, equipamiento o sesiones de entrenamiento
+                  Sube fotos de tus instalaciones, equipamiento o sesiones de entrenamiento (máx. 5MB cada una)
                 </p>
                 <Button
                   variant="outline"
                   onClick={() => imageInputRef.current?.click()}
                   className="w-full"
+                  disabled={(formData.images || []).length >= maxImages}
                 >
                   <Upload size={18} weight="bold" className="mr-2" />
                   Subir Imágenes
@@ -647,45 +726,52 @@ export function ProfileCreator({ open, onOpenChange, existingProfile }: ProfileC
               <Separator />
 
               <div className="space-y-3">
-                <Label className="flex items-center gap-2">
-                  <Video size={18} />
-                  Video de Presentación
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-2">
+                    <Video size={18} />
+                    Videos
+                  </Label>
+                  <Badge variant="outline" className="text-xs">
+                    {(formData.videos || []).length} / {maxVideos}
+                  </Badge>
+                </div>
                 <p className="text-sm text-muted-foreground">
-                  Agrega un video corto mostrando tus servicios (máx. 20MB)
+                  Agrega videos mostrando tus servicios (máx. 50MB cada uno)
                 </p>
-                
-                {formData.coverMedia?.type === 'video' ? (
-                  <Card className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-primary/10">
-                          <Video size={24} weight="fill" className="text-primary" />
+                <Button
+                  variant="outline"
+                  onClick={() => videoInputRef.current?.click()}
+                  className="w-full"
+                  disabled={(formData.videos || []).length >= maxVideos}
+                >
+                  <Upload size={18} weight="bold" className="mr-2" />
+                  Subir Videos
+                </Button>
+
+                <div className="space-y-2">
+                  {(formData.videos || []).map((video, index) => (
+                    <Card key={index} className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-lg bg-primary/10">
+                            <Video size={24} weight="fill" className="text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm">Video {index + 1}</p>
+                            <p className="text-xs text-muted-foreground">Listo para publicar</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-semibold text-sm">Video de presentación</p>
-                          <p className="text-xs text-muted-foreground">Listo para publicar</p>
-                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleRemoveVideo(index)}
+                        >
+                          <X size={18} weight="bold" />
+                        </Button>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setFormData({ ...formData, coverMedia: undefined })}
-                      >
-                        <X size={18} weight="bold" />
-                      </Button>
-                    </div>
-                  </Card>
-                ) : (
-                  <Button
-                    variant="outline"
-                    onClick={() => videoInputRef.current?.click()}
-                    className="w-full"
-                  >
-                    <Upload size={18} weight="bold" className="mr-2" />
-                    Subir Video
-                  </Button>
-                )}
+                    </Card>
+                  ))}
+                </div>
               </div>
             </TabsContent>
           </Tabs>

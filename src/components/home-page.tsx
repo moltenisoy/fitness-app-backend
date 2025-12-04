@@ -5,12 +5,15 @@ import { ProfileCardVertical } from './profile-card-vertical'
 import { ProfileCarouselCentered } from './profile-carousel-centered'
 import { ProfileFullScreen } from './profile-full-screen'
 import { SectionPreview } from './section-preview'
+import { ProfileCreator } from './profile-creator'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
-import { SquaresFour, List, CaretCircleRight, Barbell, Buildings, TrendUp, Users, Heart, Sparkle, House } from '@phosphor-icons/react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { SquaresFour, List, CaretCircleRight, Barbell, Buildings, TrendUp, Users, Heart, Sparkle, House, Plus, Megaphone } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
+import { useAuth } from '@/lib/auth-context'
 import type { Profile, Review, SearchFilters as SearchFiltersType } from '@/lib/types'
 
 type ViewMode = 'grid' | 'list' | 'carousel' | 'home'
@@ -19,7 +22,9 @@ type SectionMode = 'home' | 'trainers' | 'gyms'
 export function HomePage() {
   const [profiles] = useKV<Profile[]>('profiles', [])
   const [reviews] = useKV<Review[]>('reviews', [])
+  const { currentUser } = useAuth()
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
+  const [profileCreatorOpen, setProfileCreatorOpen] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('carousel')
   const [sectionMode, setSectionMode] = useState<SectionMode>('home')
   const [filters, setFilters] = useState<SearchFiltersType>({
@@ -36,7 +41,7 @@ export function HomePage() {
   })
 
   const filteredProfiles = useMemo(() => {
-    let filtered = profiles || []
+    let filtered = (profiles || []).filter(p => p.status === 'approved')
 
     if (filters.query) {
       const query = filters.query.toLowerCase()
@@ -217,6 +222,47 @@ export function HomePage() {
               </div>
             </motion.div>
 
+            {currentUser && (currentUser.role === 'trainer' || currentUser.role === 'gym') && (
+              <motion.div
+                className="mb-8 md:mb-12 max-w-5xl mx-auto"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <Alert className="bg-gradient-to-r from-primary via-secondary to-accent p-6 md:p-8 border-0 shadow-2xl">
+                  <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+                    <div className="flex-shrink-0">
+                      <div className="h-16 w-16 md:h-20 md:w-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center animate-pulse">
+                        <Megaphone size={36} weight="fill" className="text-white md:w-11 md:h-11" />
+                      </div>
+                    </div>
+                    <div className="flex-1 text-center md:text-left">
+                      <AlertTitle className="text-2xl md:text-3xl font-bold text-white mb-2 md:mb-3">
+                        {currentUser.role === 'gym' ? '¡Publica tu Gimnasio!' : '¡Crea tu Perfil Profesional!'}
+                      </AlertTitle>
+                      <AlertDescription className="text-white/90 text-base md:text-lg leading-relaxed">
+                        {currentUser.role === 'gym' 
+                          ? `Agrega hasta 15 fotos y 5 videos de tus instalaciones. Tu perfil será revisado por nuestro equipo antes de publicarse.`
+                          : `Agrega hasta 10 fotos y 3 videos de tus sesiones. Tu perfil será revisado por nuestro equipo antes de publicarse.`
+                        }
+                      </AlertDescription>
+                    </div>
+                    <div className="flex-shrink-0">
+                      <Button
+                        size="lg"
+                        onClick={() => setProfileCreatorOpen(true)}
+                        className="bg-white text-primary hover:bg-white/90 shadow-xl font-bold text-base md:text-lg h-12 md:h-14 px-6 md:px-8 gap-2 md:gap-3"
+                      >
+                        <Plus size={24} weight="bold" />
+                        Crear Perfil Ahora
+                        <Sparkle size={20} weight="fill" />
+                      </Button>
+                    </div>
+                  </div>
+                </Alert>
+              </motion.div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-7xl mx-auto mb-8 md:mb-12">
               <SectionPreview
                 title="Entrenadores"
@@ -336,6 +382,11 @@ export function HomePage() {
         profile={selectedProfile}
         open={!!selectedProfile}
         onClose={() => setSelectedProfile(null)}
+      />
+
+      <ProfileCreator
+        open={profileCreatorOpen}
+        onOpenChange={setProfileCreatorOpen}
       />
     </div>
   )

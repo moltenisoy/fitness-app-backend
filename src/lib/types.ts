@@ -39,6 +39,8 @@ export interface Schedule {
   [key: string]: TimeSlot[]
 }
 
+export type ProfileStatus = 'pending' | 'approved' | 'rejected'
+
 export interface Profile {
   id: string
   userId: string
@@ -61,11 +63,14 @@ export interface Profile {
   contactEmail: string
   contactPhone: string
   images: string[]
+  videos: string[]
   coverMedia?: {
     type: 'image' | 'video'
     url: string
   }
   verified: boolean
+  status: ProfileStatus
+  adminNotes?: string
   createdAt: number
   updatedAt: number
 }
