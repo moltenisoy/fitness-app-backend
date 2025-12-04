@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from 'sonner'
 import type { UserRole } from '@/lib/types'
@@ -12,18 +12,22 @@ import type { UserRole } from '@/lib/types'
 interface AuthDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  mode?: 'login' | 'register'
 }
 
-export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
+export function AuthDialog({ open, onOpenChange, mode = 'login' }: AuthDialogProps) {
   const { login, register } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
+  const [currentMode, setCurrentMode] = useState<'login' | 'register'>(mode)
 
   const [loginData, setLoginData] = useState({ email: '', password: '' })
   const [registerData, setRegisterData] = useState({
     email: '',
     password: '',
     confirmPassword: '',
-    name: '',
+    firstName: '',
+    lastName: '',
+    gender: '' as 'masculino' | 'femenino' | 'otro' | '',
     role: 'user' as UserRole
   })
 
@@ -49,7 +53,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!registerData.email || !registerData.password || !registerData.name) {
+    if (!registerData.email || !registerData.password || !registerData.firstName || !registerData.lastName || !registerData.gender) {
       toast.error('Por favor completa todos los campos')
       return
     }
@@ -64,8 +68,9 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
       return
     }
 
+    const fullName = `${registerData.firstName} ${registerData.lastName}`
     setIsLoading(true)
-    const result = await register(registerData.email, registerData.password, registerData.name, registerData.role)
+    const result = await register(registerData.email, registerData.password, fullName, registerData.role)
     setIsLoading(false)
 
     if (result.success) {
@@ -75,7 +80,9 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
         email: '',
         password: '',
         confirmPassword: '',
-        name: '',
+        firstName: '',
+        lastName: '',
+        gender: '',
         role: 'user'
       })
     } else {
@@ -84,113 +91,169 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      onOpenChange(isOpen)
+      if (isOpen) setCurrentMode(mode)
+    }}>
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Acceder a FitConnect</DialogTitle>
+          <DialogTitle>
+            {currentMode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta Nueva'}
+          </DialogTitle>
           <DialogDescription>
-            Inicia sesión o crea una cuenta para acceder a todas las funciones
+            {currentMode === 'login' 
+              ? 'Ingresa tus credenciales para acceder a tu cuenta' 
+              : 'Completa el formulario para registrarte en FitConnect'}
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="login">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">Iniciar Sesión</TabsTrigger>
-            <TabsTrigger value="register">Registrarse</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="login">
-            <form onSubmit={handleLogin} className="space-y-4">
+        {currentMode === 'login' ? (
+          <form onSubmit={handleLogin} className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="login-email">Email</Label>
+              <Input
+                id="login-email"
+                type="email"
+                placeholder="tu@email.com"
+                value={loginData.email}
+                onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="login-password">Contraseña</Label>
+              <Input
+                id="login-password"
+                type="password"
+                placeholder="••••••••"
+                value={loginData.password}
+                onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+            </Button>
+            <div className="text-center text-sm text-muted-foreground">
+              ¿No tienes cuenta?{' '}
+              <button
+                type="button"
+                className="text-primary font-semibold hover:underline"
+                onClick={() => setCurrentMode('register')}
+              >
+                Regístrate aquí
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleRegister} className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="login-email">Email</Label>
+                <Label htmlFor="register-firstname">Nombre</Label>
                 <Input
-                  id="login-email"
-                  type="email"
-                  placeholder="tu@email.com"
-                  value={loginData.email}
-                  onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="login-password">Contraseña</Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={loginData.password}
-                  onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                />
-              </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-              </Button>
-            </form>
-          </TabsContent>
-
-          <TabsContent value="register">
-            <form onSubmit={handleRegister} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="register-name">Nombre Completo</Label>
-                <Input
-                  id="register-name"
+                  id="register-firstname"
                   type="text"
-                  placeholder="Juan Pérez"
-                  value={registerData.name}
-                  onChange={(e) => setRegisterData({ ...registerData, name: e.target.value })}
+                  placeholder="Juan"
+                  value={registerData.firstName}
+                  onChange={(e) => setRegisterData({ ...registerData, firstName: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="register-email">Email</Label>
+                <Label htmlFor="register-lastname">Apellido</Label>
                 <Input
-                  id="register-email"
-                  type="email"
-                  placeholder="tu@email.com"
-                  value={registerData.email}
-                  onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+                  id="register-lastname"
+                  type="text"
+                  placeholder="Pérez"
+                  value={registerData.lastName}
+                  onChange={(e) => setRegisterData({ ...registerData, lastName: e.target.value })}
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="register-role">Tipo de Cuenta</Label>
-                <Select
-                  value={registerData.role}
-                  onValueChange={(value) => setRegisterData({ ...registerData, role: value as UserRole })}
-                >
-                  <SelectTrigger id="register-role">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="user">Usuario (Buscar y Calificar)</SelectItem>
-                    <SelectItem value="trainer">Entrenador Personal</SelectItem>
-                    <SelectItem value="gym">Gimnasio</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="register-password">Contraseña</Label>
-                <Input
-                  id="register-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={registerData.password}
-                  onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="register-confirm">Confirmar Contraseña</Label>
-                <Input
-                  id="register-confirm"
-                  type="password"
-                  placeholder="••••••••"
-                  value={registerData.confirmPassword}
-                  onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
-                />
-              </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Creando cuenta...' : 'Crear Cuenta'}
-              </Button>
-            </form>
-          </TabsContent>
-        </Tabs>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="register-email">Email</Label>
+              <Input
+                id="register-email"
+                type="email"
+                placeholder="tu@email.com"
+                value={registerData.email}
+                onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-3">
+              <Label>Sexo</Label>
+              <RadioGroup 
+                value={registerData.gender} 
+                onValueChange={(value) => setRegisterData({ ...registerData, gender: value as 'masculino' | 'femenino' | 'otro' })}
+                className="flex gap-4"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="masculino" id="masculino" />
+                  <Label htmlFor="masculino" className="font-normal cursor-pointer">Masculino</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="femenino" id="femenino" />
+                  <Label htmlFor="femenino" className="font-normal cursor-pointer">Femenino</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="otro" id="otro" />
+                  <Label htmlFor="otro" className="font-normal cursor-pointer">Otro</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="register-role">Tipo de Cuenta</Label>
+              <Select
+                value={registerData.role}
+                onValueChange={(value) => setRegisterData({ ...registerData, role: value as UserRole })}
+              >
+                <SelectTrigger id="register-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="user">Usuario (Buscar y Calificar)</SelectItem>
+                  <SelectItem value="trainer">Entrenador Personal</SelectItem>
+                  <SelectItem value="gym">Gimnasio</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="register-password">Contraseña</Label>
+              <Input
+                id="register-password"
+                type="password"
+                placeholder="••••••••"
+                value={registerData.password}
+                onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="register-confirm">Confirmar Contraseña</Label>
+              <Input
+                id="register-confirm"
+                type="password"
+                placeholder="••••••••"
+                value={registerData.confirmPassword}
+                onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
+              />
+            </div>
+            
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? 'Creando cuenta...' : 'Crear Cuenta'}
+            </Button>
+            <div className="text-center text-sm text-muted-foreground">
+              ¿Ya tienes cuenta?{' '}
+              <button
+                type="button"
+                className="text-primary font-semibold hover:underline"
+                onClick={() => setCurrentMode('login')}
+              >
+                Inicia sesión aquí
+              </button>
+            </div>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   )

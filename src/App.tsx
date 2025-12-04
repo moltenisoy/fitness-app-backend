@@ -3,7 +3,6 @@ import { AuthProvider } from '@/lib/auth-context'
 import { useTheme } from '@/hooks/use-theme'
 import { Header } from '@/components/header'
 import { AppSidebar } from '@/components/app-sidebar'
-import { VisitorCounter } from '@/components/visitor-counter'
 import { HomePage } from '@/components/home-page'
 import { DashboardPage } from '@/components/dashboard-page'
 import { ArticlesPage } from '@/components/articles-page'
@@ -49,8 +48,6 @@ function AppContent() {
           {currentPage === 'admin' && <AdminDashboard />}
         </main>
       </div>
-
-      <VisitorCounter />
       
       <footer className="border-t-2 border-primary/20 mt-20 bg-card/50">
         <div className="container px-4 lg:px-6 py-12 md:py-16">

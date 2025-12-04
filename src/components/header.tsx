@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { AuthDialog } from './auth-dialog'
 import { useAuth } from '@/lib/auth-context'
 import { useTheme } from '@/hooks/use-theme'
+import { useVisitorTracking } from '@/hooks/use-visitor-tracking'
 import { 
   SignIn, 
   SignOut, 
@@ -15,7 +16,10 @@ import {
   Sparkle,
   Lightning,
   Moon,
-  Sun
+  Sun,
+  Users,
+  Eye,
+  UserPlus
 } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from './ui/sheet'
@@ -28,7 +32,9 @@ interface HeaderProps {
 export function Header({ onNavigate, currentPage }: HeaderProps) {
   const { currentUser, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const { onlineCount, totalVisitors } = useVisitorTracking()
   const [authOpen, setAuthOpen] = useState(false)
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const getRoleBadgeStyle = (role: string) => {
@@ -75,6 +81,11 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
     setMobileMenuOpen(false)
   }
 
+  const openAuthDialog = (mode: 'login' | 'register') => {
+    setAuthMode(mode)
+    setAuthOpen(true)
+  }
+
   return (
     <>
       <motion.header 
@@ -117,6 +128,23 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
+            <motion.div 
+              className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-accent/10 to-accent/5 border border-accent/30 shadow-md"
+              whileHover={{ scale: 1.02 }}
+            >
+              <div className="p-1.5 rounded-full bg-accent/20">
+                <Eye size={16} className="text-accent" weight="duotone" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-accent leading-tight">
+                  {totalVisitors.toLocaleString()}
+                </span>
+                <span className="text-[10px] text-muted-foreground leading-tight">
+                  Visitas
+                </span>
+              </div>
+            </motion.div>
+
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button 
                 variant="outline" 
@@ -148,6 +176,27 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                     </Badge>
                   </div>
                 </motion.div>
+
+                <motion.div 
+                  className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30 shadow-md"
+                  whileHover={{ scale: 1.02 }}
+                >
+                  <div className="relative">
+                    <div className="p-1.5 rounded-full bg-primary/20">
+                      <Users size={16} className="text-primary" weight="duotone" />
+                    </div>
+                    <div className="absolute -top-1 -right-1 w-2 h-2 bg-success rounded-full animate-pulse" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs font-bold text-primary leading-tight">
+                      {onlineCount}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground leading-tight">
+                      En línea
+                    </span>
+                  </div>
+                </motion.div>
+
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button 
                     variant="outline" 
@@ -161,21 +210,73 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
                 </motion.div>
               </div>
             ) : (
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Button 
-                  onClick={() => setAuthOpen(true)} 
-                  size="default"
-                  className="shadow-xl bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-sm md:text-base border-2 border-primary/30 text-background h-9 md:h-10 px-3 md:px-4"
+              <>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="hidden sm:block"
                 >
-                  <SignIn className="mr-1 md:mr-2" size={18} weight="bold" />
-                  <span className="hidden sm:inline">Ingresar</span>
-                  <span className="sm:hidden">Entrar</span>
-                  <Sparkle className="ml-1 md:ml-2" size={14} weight="fill" />
-                </Button>
-              </motion.div>
+                  <Button 
+                    onClick={() => openAuthDialog('login')} 
+                    variant="outline"
+                    size="default"
+                    className="shadow-lg border-2 border-primary/30 hover:bg-primary/10 font-semibold text-sm md:text-base h-9 md:h-10 px-3 md:px-4"
+                  >
+                    <SignIn className="mr-1 md:mr-2" size={18} weight="bold" />
+                    Ingresar
+                  </Button>
+                </motion.div>
+
+                <motion.div 
+                  className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30 shadow-md"
+                  whileHover={{ scale: 1.02 }}
+                >
+                  <div className="relative">
+                    <div className="p-1.5 rounded-full bg-primary/20">
+                      <Users size={16} className="text-primary" weight="duotone" />
+                    </div>
+                    <div className="absolute -top-1 -right-1 w-2 h-2 bg-success rounded-full animate-pulse" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs font-bold text-primary leading-tight">
+                      {onlineCount}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground leading-tight">
+                      En línea
+                    </span>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="hidden sm:block"
+                >
+                  <Button 
+                    onClick={() => openAuthDialog('register')} 
+                    size="default"
+                    className="shadow-xl bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity font-bold text-sm md:text-base border-2 border-primary/30 text-background h-9 md:h-10 px-3 md:px-4"
+                  >
+                    <UserPlus className="mr-1 md:mr-2" size={18} weight="bold" />
+                    Registrarse
+                    <Sparkle className="ml-1 md:ml-2" size={14} weight="fill" />
+                  </Button>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="sm:hidden"
+                >
+                  <Button 
+                    onClick={() => openAuthDialog('login')} 
+                    size="icon"
+                    className="shadow-xl bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 transition-opacity border-2 border-primary/30 text-background h-9 w-9"
+                  >
+                    <SignIn size={18} weight="bold" />
+                  </Button>
+                </motion.div>
+              </>
             )}
 
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -241,7 +342,7 @@ export function Header({ onNavigate, currentPage }: HeaderProps) {
         </div>
       </motion.header>
 
-      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} mode={authMode} />
     </>
   )
 }
