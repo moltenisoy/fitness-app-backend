@@ -49,6 +49,16 @@ npm run build
 npm run preview
 ```
 
+## 🛠️ Development Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm run dev` | Start the Vite dev server with HMR |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint over the project |
+| `npm run optimize` | Optimize Vite dependencies |
+
 ## 📖 Documentation
 
 - **[PRD.md](PRD.md)**: Product requirements and feature specifications
@@ -252,4 +262,4 @@ For questions or support, see project documentation or open an issue.
 
 **Built with ❤️ using React, TypeScript, and Spark**
 
-Last Updated: 2024
+Last Updated: December 2026
